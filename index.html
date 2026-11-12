@@ -550,7 +550,177 @@
             color: #0f172a;
         }
 
-        /* Toast thông báo */
+        /* POPUP TOOL MOBILE & TABS */
+        .tool-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 10, 20, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+        .tool-modal-overlay.active {
+            display: flex;
+        }
+        .tool-modal-box {
+            background: #0d1527;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 980px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(56, 189, 248, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+        .tool-modal-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tool-tabs-list {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tool-tab-btn {
+            background: #151e32;
+            border: 1px solid #1e293b;
+            color: #94a3b8;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .tool-tab-btn:hover {
+            color: #ffffff;
+            border-color: #38bdf8;
+            background: #1e293b;
+        }
+        .tool-tab-btn.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(2, 132, 199, 0.5);
+        }
+        .tool-modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 768px) {
+            .tool-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .tool-card {
+            background: #131d33;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: #ffffff;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .tool-card:hover {
+            background: #1c2844;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        .tool-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            flex-grow: 1;
+        }
+        .tool-card-icon {
+            width: 38px;
+            height: 38px;
+            background: #1e293b;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #38bdf8;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .tool-card-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tool-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+        }
+        .tool-card:hover .tool-card-actions {
+            color: #38bdf8;
+        }
+        .btn-add-subtool {
+            background: #10b981;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+        body.is-admin .btn-add-subtool {
+            display: inline-flex;
+        }
+        .btn-close-tool-modal {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-close-tool-modal:hover {
+            color: #ffffff;
+            background: #ef4444;
+            border-color: #ef4444;
+        }
         .toast {
             position: fixed;
             bottom: 25px;
@@ -779,6 +949,61 @@
         <!-- Lưới danh sách các thẻ -->
         <div class="grid-menu" id="gridMenu">
             <!-- Nội dung các thẻ sẽ được render động từ data -->
+        </div>
+    </div>
+
+    <!-- POPUP MODAL: DANH SÁCH TOOL MOBILE & TABS -->
+    <div id="toolModal" class="tool-modal-overlay">
+        <div class="tool-modal-box">
+            <div class="tool-modal-header">
+                <div class="tool-tabs-list" id="toolTabsList">
+                    <!-- Tabs được render động -->
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="btn-add-subtool" onclick="openAddSubToolModal()">
+                        <i class="fa-solid fa-plus"></i> Thêm Tool
+                    </button>
+                    <button class="btn-close-tool-modal" onclick="closeToolModal()" title="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="tool-modal-body">
+                <div class="tool-grid" id="toolGridContainer">
+                    <!-- Danh sách các tool trong tab được render động -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: THÊM / SỬA SUB-TOOL TRONG POPUP -->
+    <div id="subToolModal" class="modal-overlay" style="z-index: 1002;">
+        <div class="modal-box">
+            <h3 id="subToolModalTitle"><i class="fa-solid fa-screwdriver-wrench"></i> Thêm Tool mới</h3>
+            <input type="hidden" id="subToolIndex">
+            <div class="form-group">
+                <label>Thuộc Danh mục (Tab)</label>
+                <select id="subToolTabSelect" class="form-control">
+                    <option value="mobile">Tool Mobile</option>
+                    <option value="rent">Thuê Tool</option>
+                    <option value="testpoint">Testpoint</option>
+                    <option value="driver">Driver</option>
+                    <option value="pc">Máy Tính</option>
+                    <option value="bank">Ngân Hàng</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tên Tool</label>
+                <input type="text" id="subToolName" class="form-control" placeholder="VD: ODIN + SAMSUNG + DRIVER">
+            </div>
+            <div class="form-group">
+                <label>Đường dẫn liên kết (URL)</label>
+                <input type="url" id="subToolUrl" class="form-control" placeholder="https://...">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeSubToolModal()">Hủy</button>
+                <button class="btn-submit" onclick="saveSubTool()">Lưu</button>
+            </div>
         </div>
     </div>
 
@@ -1115,6 +1340,196 @@
             }
         }
 
+        // --- DỮ LIỆU CÁC TOOL CON TRONG POPUP (LINK TOOL) ---
+        const TOOL_TABS = [
+            { id: "mobile", name: "Tool Mobile", icon: "fa-solid fa-mobile-screen-button" },
+            { id: "rent", name: "Thuê Tool", icon: "fa-solid fa-key" },
+            { id: "testpoint", name: "Testpoint", icon: "fa-solid fa-microchip" },
+            { id: "driver", name: "Driver", icon: "fa-solid fa-hard-drive" },
+            { id: "pc", name: "Máy Tính", icon: "fa-solid fa-desktop" },
+            { id: "bank", name: "Ngân Hàng", icon: "fa-solid fa-building-columns" }
+        ];
+
+        let currentToolTab = "mobile";
+        let subToolsData = {
+            mobile: [
+                { title: "Tool Kết Nối", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "Ramdisk_Online", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "JB - WinRa1n2.1", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "ODIN + SAMSUNG + DRIVER", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "Sigma Plus", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "MagicCFG_v1.2.1 - Đổi Thông Tin...", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "0375 239 239", url: "tel:0375239239" },
+                { title: "FRP XIAOMI SERVER", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "Mi Flash 2025", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "Libusb + QcomMtk", url: "https://quynhbupbehp.github.io/driver/" },
+                { title: "Neat Download Manager", url: "https://quynhbupbehp.github.io/driver/" }
+            ],
+            rent: [],
+            testpoint: [],
+            driver: [],
+            pc: [],
+            bank: []
+        };
+
+        // Tải sub tools từ localStorage hoặc Firestore
+        function loadSubTools() {
+            const saved = localStorage.getItem('kimchi_portal_subtools');
+            if (saved) {
+                try {
+                    subToolsData = JSON.parse(saved);
+                } catch(e) {}
+            }
+            if (db) {
+                db.collection("portal").doc("subtools_data").onSnapshot(doc => {
+                    if (doc.exists && doc.data().subtools) {
+                        subToolsData = doc.data().subtools;
+                        localStorage.setItem('kimchi_portal_subtools', JSON.stringify(subToolsData));
+                        if (document.getElementById('toolModal').classList.contains('active')) {
+                            renderSubTools();
+                        }
+                    }
+                });
+            }
+        }
+        loadSubTools();
+
+        function syncSubToolsToFirestore() {
+            localStorage.setItem('kimchi_portal_subtools', JSON.stringify(subToolsData));
+            if (db && isUserAdmin) {
+                db.collection("portal").doc("subtools_data").set({
+                    subtools: subToolsData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(e => console.warn(e));
+            }
+        }
+
+        // Mở popup Tool
+        function openToolModal() {
+            renderToolTabs();
+            renderSubTools();
+            document.getElementById('toolModal').classList.add('active');
+        }
+
+        function closeToolModal() {
+            document.getElementById('toolModal').classList.remove('active');
+        }
+
+        function switchToolTab(tabId) {
+            currentToolTab = tabId;
+            renderToolTabs();
+            renderSubTools();
+        }
+
+        function renderToolTabs() {
+            const container = document.getElementById('toolTabsList');
+            container.innerHTML = '';
+            TOOL_TABS.forEach(tab => {
+                const btn = document.createElement('button');
+                btn.className = `tool-tab-btn ${tab.id === currentToolTab ? 'active' : ''}`;
+                btn.innerHTML = `<i class="${tab.icon}"></i> ${tab.name}`;
+                btn.onclick = () => switchToolTab(tab.id);
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSubTools() {
+            const container = document.getElementById('toolGridContainer');
+            container.innerHTML = '';
+            const list = subToolsData[currentToolTab] || [];
+
+            if (list.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 40px 0;"><i class="fa-solid fa-box-open" style="font-size: 2rem; margin-bottom: 8px;"></i><p>Chưa có tool nào trong mục này</p></div>`;
+                return;
+            }
+
+            list.forEach((st, idx) => {
+                const item = document.createElement('div');
+                item.className = 'tool-card';
+                item.innerHTML = `
+                    <div class="tool-card-left" onclick="window.open('${st.url}', '_blank')" style="cursor: pointer;">
+                        <div class="tool-card-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <div class="tool-card-title">${escapeHtml(st.title)}</div>
+                    </div>
+                    <div class="tool-card-actions">
+                        <button class="action-icon" onclick="window.open('${st.url}', '_blank')" title="Mở">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </button>
+                        ${isUserAdmin ? `
+                        <button class="action-icon" onclick="openEditSubToolModal(${idx})" title="Sửa" style="color: #fbbf24;">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="action-icon" onclick="deleteSubTool(${idx})" title="Xóa" style="color: #ef4444;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                        ` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function openAddSubToolModal() {
+            document.getElementById('subToolModalTitle').innerHTML = '<i class="fa-solid fa-plus"></i> Thêm Tool mới';
+            document.getElementById('subToolIndex').value = "-1";
+            document.getElementById('subToolTabSelect').value = currentToolTab;
+            document.getElementById('subToolName').value = "";
+            document.getElementById('subToolUrl').value = "";
+            document.getElementById('subToolModal').classList.add('active');
+        }
+
+        function openEditSubToolModal(idx) {
+            const st = subToolsData[currentToolTab][idx];
+            if (!st) return;
+            document.getElementById('subToolModalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Sửa Tool';
+            document.getElementById('subToolIndex').value = idx;
+            document.getElementById('subToolTabSelect').value = currentToolTab;
+            document.getElementById('subToolName').value = st.title;
+            document.getElementById('subToolUrl').value = st.url;
+            document.getElementById('subToolModal').classList.add('active');
+        }
+
+        function closeSubToolModal() {
+            document.getElementById('subToolModal').classList.remove('active');
+        }
+
+        function saveSubTool() {
+            const idx = parseInt(document.getElementById('subToolIndex').value);
+            const targetTab = document.getElementById('subToolTabSelect').value;
+            const title = document.getElementById('subToolName').value.trim();
+            const url = document.getElementById('subToolUrl').value.trim();
+
+            if (!title || !url) {
+                alert("Vui lòng nhập tên và link của tool!");
+                return;
+            }
+
+            if (!subToolsData[targetTab]) subToolsData[targetTab] = [];
+
+            if (idx >= 0 && targetTab === currentToolTab) {
+                subToolsData[targetTab][idx] = { title, url };
+            } else if (idx >= 0 && targetTab !== currentToolTab) {
+                subToolsData[currentToolTab].splice(idx, 1);
+                subToolsData[targetTab].push({ title, url });
+            } else {
+                subToolsData[targetTab].push({ title, url });
+            }
+
+            syncSubToolsToFirestore();
+            closeSubToolModal();
+            renderSubTools();
+            showToast("Đã lưu thông tin Tool!");
+        }
+
+        function deleteSubTool(idx) {
+            if (confirm("Bạn có chắc chắn muốn xóa tool này không?")) {
+                subToolsData[currentToolTab].splice(idx, 1);
+                syncSubToolsToFirestore();
+                renderSubTools();
+                showToast("Đã xóa tool!");
+            }
+        }
+
         // Biến xử lý nhấn giữ để sửa link khi là Admin
         let pressTimer = null;
         let isLongPressTriggered = false;
@@ -1136,10 +1551,15 @@
             }
         }
 
-        function handleCardAction(event, url) {
+        function handleCardAction(event, url, isToolPopup) {
             if (isLongPressTriggered) {
                 event.preventDefault();
                 isLongPressTriggered = false;
+                return false;
+            }
+            if (isToolPopup || url === "#popup-tools") {
+                if (event) event.preventDefault();
+                openToolModal();
                 return false;
             }
             // Mở link bằng tab mới
@@ -1153,6 +1573,7 @@
 
             linksList.forEach((item, index) => {
                 const isLocked = !!item.isLocked;
+                const isToolPopup = !!item.isToolPopup || item.title === "LINK TOOL";
 
                 // Nếu mục bị khóa (ẩn) mà người dùng KHÔNG PHẢI là Admin thì KHÔNG HIỂN THỊ
                 if (isLocked && !isUserAdmin) {
@@ -1170,7 +1591,7 @@
                 card.setAttribute('ontouchend', `cancelPressTimer()`);
 
                 card.innerHTML = `
-                    <a href="${item.url}" target="_blank" class="card-left" onclick="handleCardAction(event, '${item.url}')">
+                    <a href="${item.url}" class="card-left" onclick="handleCardAction(event, '${item.url}', ${isToolPopup})">
                         <div class="card-icon ${item.color}"><i class="${item.icon}"></i></div>
                         <div class="card-content">
                             <h3>
@@ -1181,7 +1602,7 @@
                         </div>
                     </a>
                     <div class="card-actions">
-                        <a href="${item.url}" target="_blank" class="action-icon" title="Mở trang trong tab mới" onclick="handleCardAction(event, '${item.url}')">
+                        <a href="${item.url}" class="action-icon" title="Mở trang" onclick="handleCardAction(event, '${item.url}', ${isToolPopup})">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>
                         <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
