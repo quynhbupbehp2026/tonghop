@@ -894,7 +894,13 @@
         }
 
         // Khởi tạo Firebase nếu có cấu hình
-        if (typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        const hasFirebaseConfig = (typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY");
+
+        // Kiểm tra quyền Admin ngay từ đầu
+        const checkInitialAdmin = localStorage.getItem('kimchi_portal_admin_session') === 'true';
+        setAdminState(checkInitialAdmin);
+
+        if (hasFirebaseConfig) {
             try {
                 firebase.initializeApp(firebaseConfig);
                 auth = firebase.auth();
@@ -924,8 +930,10 @@
             db.collection("portal").doc("links_data").onSnapshot(doc => {
                 if (doc.exists && doc.data().items) {
                     linksList = doc.data().items;
+                    // Cập nhật lại cache local để dùng khi offline
+                    localStorage.setItem('kimchi_portal_links', JSON.stringify(linksList));
                 } else {
-                    linksList = [...DEFAULT_ITEMS];
+                    loadLocalLinks();
                     // Nếu là admin lần đầu chạy, tự tạo doc mặc định
                     if (isUserAdmin) {
                         syncToFirestore(linksList);
@@ -933,16 +941,12 @@
                 }
                 renderCards();
             }, err => {
-                console.warn("Lỗi đọc Firestore, dùng dữ liệu fallback:", err);
+                console.warn("Lỗi đọc Firestore, dùng dữ liệu local:", err);
                 loadLocalLinks();
             });
         }
 
         function loadLocalLinks() {
-            // Kiểm tra session admin đã lưu để duy trì đăng nhập
-            const localAdmin = localStorage.getItem('kimchi_portal_admin_session') === 'true';
-            setAdminState(localAdmin);
-
             const saved = localStorage.getItem('kimchi_portal_links');
             if (saved) {
                 try {
@@ -956,16 +960,15 @@
             renderCards();
         }
 
-        // Đồng bộ lên Firestore (Chỉ ghi đúng 1 bundle document duy nhất)
+        // Đồng bộ dữ liệu (Local & Firestore)
         function syncToFirestore(items) {
             localStorage.setItem('kimchi_portal_links', JSON.stringify(items));
-            if (db && isUserAdmin) {
+            if (db) {
                 db.collection("portal").doc("links_data").set({
                     items: items,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true }).catch(err => {
-                    console.error("Lỗi lưu dữ liệu Firestore:", err);
-                    showToast("Lỗi đồng bộ Firebase!");
+                    console.warn("Chưa ghi được lên Firestore (có thể do Rules):", err);
                 });
             }
         }
