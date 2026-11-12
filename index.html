@@ -750,7 +750,7 @@
                 <i class="fa-solid fa-map-location-dot"></i> Bản đồ
             </a>
             
-            <span id="address-text" class="highlight-address">Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, Tỉnh Hải Dương : 0375.239.239</span>
+            <span id="address-text" class="highlight-address">Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng : 0375.239.239</span>
 
             <button class="footer-btn copy-address-btn" onclick="copyAddress()" title="Sao chép địa chỉ & SĐT">
                 <i class="fa-regular fa-copy"></i> Sao chép
@@ -1404,13 +1404,13 @@
 
                     document.getElementById('weather').innerHTML = `
                         <i class="${icon}"></i>
-                        <span>Thôn Thượng Đáp, Xã Nam Sách, Hải Dương: ${temp}°C, ${weatherText}</span>
+                        <span>Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng: <strong style="color: #ffffff; font-weight: 700;">${temp}°C, ${weatherText}</strong></span>
                     `;
                 }
             } catch (err) {
                 document.getElementById('weather').innerHTML = `
                     <i class="fa-solid fa-location-dot"></i>
-                    <span>Thôn Thượng Đáp, Xã Nam Sách, Hải Dương: 19°C, Nắng nhẹ</span>
+                    <span>Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng: <strong style="color: #ffffff; font-weight: 700;">19°C, Nhiều mây</strong></span>
                 `;
             }
         }
