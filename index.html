@@ -54,11 +54,19 @@
             position: relative;
         }
 
-        /* Nút đăng nhập Admin cố định góc trên bên phải nổi bật */
-        .admin-header-btn {
+        /* Nhóm nút góc trên bên phải */
+        .header-top-actions {
             position: fixed;
             top: 15px;
             right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 999;
+        }
+
+        /* Nút đăng nhập Admin */
+        .admin-header-btn {
             background: #1e293b;
             border: 1px solid #475569;
             color: #f8fafc;
@@ -72,7 +80,6 @@
             gap: 8px;
             transition: all 0.2s ease;
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-            z-index: 999;
         }
         .admin-header-btn:hover {
             color: #ffffff;
@@ -84,6 +91,31 @@
             background: rgba(34, 197, 94, 0.2);
             border-color: #22c55e;
             color: #4ade80;
+        }
+
+        /* Nút Sửa cạnh nút đăng nhập (Chỉ hiện khi đã đăng nhập) */
+        .btn-toggle-edit {
+            display: none;
+            background: #2563eb;
+            border: 1px solid #3b82f6;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .btn-toggle-edit:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        .btn-toggle-edit.active-editing {
+            background: #ea580c;
+            border-color: #f97316;
         }
 
         /* Tiêu đề Kim Chi Mobile */
@@ -328,7 +360,7 @@
             background: rgba(56, 189, 248, 0.15);
         }
 
-        /* Nút chức năng Admin trên từng card (Ẩn mặc định cho khách) */
+        /* Nút chức năng Admin trên từng card (Chỉ hiện khi bật chế độ Sửa) */
         .admin-controls {
             display: none;
             gap: 4px;
@@ -336,7 +368,7 @@
             border-top: 1px dashed #334155;
             padding-top: 4px;
         }
-        body.is-admin .admin-controls {
+        body.is-editing .admin-controls {
             display: flex;
             flex-direction: column;
         }
@@ -535,10 +567,13 @@
             .grid-menu {
                 grid-template-columns: 1fr;
             }
-            .admin-header-btn {
+            .header-top-actions {
                 position: fixed;
                 top: 10px;
                 right: 10px;
+                gap: 6px;
+            }
+            .admin-header-btn, .btn-toggle-edit {
                 padding: 6px 12px;
                 font-size: 0.8rem;
             }
@@ -565,10 +600,15 @@
 
     <div class="container">
         <header>
-            <!-- Nút đăng nhập/đăng xuất Admin -->
-            <button id="adminAuthBtn" class="admin-header-btn" onclick="toggleAuthModal()">
-                <i class="fa-solid fa-lock"></i> <span id="authBtnText">Đăng nhập</span>
-            </button>
+            <!-- Nhóm nút góc trên: Nút Sửa & Nút Đăng nhập -->
+            <div class="header-top-actions">
+                <button id="btnToggleEdit" class="btn-toggle-edit" onclick="toggleEditMode()">
+                    <i class="fa-solid fa-pen-to-square"></i> <span id="editBtnText">Chỉnh sửa</span>
+                </button>
+                <button id="adminAuthBtn" class="admin-header-btn" onclick="toggleAuthModal()">
+                    <i class="fa-solid fa-lock"></i> <span id="authBtnText">Đăng nhập</span>
+                </button>
+            </div>
 
             <h1 class="brand-title">Kim Chi Mobile</h1>
 
@@ -712,10 +752,10 @@
             <div class="form-group" style="background: rgba(239, 68, 68, 0.1); border: 1px dashed #ef4444; padding: 10px 12px; border-radius: 8px;">
                 <label style="display: flex; align-items: center; gap: 8px; color: #f87171; cursor: pointer; margin-bottom: 0;">
                     <input type="checkbox" id="itemIsLocked" style="width: 18px; height: 18px; cursor: pointer;">
-                    <span><strong><i class="fa-solid fa-lock"></i> Khóa nút này bằng mật mã (2509)</strong></span>
+                    <span><strong><i class="fa-solid fa-eye-slash"></i> Ẩn liên kết này (Chỉ Quản trị viên mới thấy)</strong></span>
                 </label>
                 <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; padding-left: 26px;">
-                    Khách bấm vào sẽ phải nhập mã 4 số 2509 mới mở được liên kết.
+                    Khi tích chọn: Khách vào trang web sẽ KHÔNG nhìn thấy nút này. Chỉ khi bạn đăng nhập tài khoản Quản trị thì nút mới hiện ra.
                 </div>
             </div>
             <div class="modal-actions">
@@ -809,8 +849,49 @@
 
         let linksList = [];
         let isUserAdmin = false;
+        let isEditingMode = false;
         let db = null;
         let auth = null;
+
+        // Bật/tắt chế độ sửa
+        function toggleEditMode() {
+            if (!isUserAdmin) return;
+            isEditingMode = !isEditingMode;
+            if (isEditingMode) {
+                document.body.classList.add('is-editing');
+                document.getElementById('adminToolbar').classList.add('active');
+                document.getElementById('btnToggleEdit').classList.add('active-editing');
+                document.getElementById('editBtnText').textContent = "Xong sửa";
+                showToast("Đã bật chế độ chỉnh sửa!");
+            } else {
+                document.body.classList.remove('is-editing');
+                document.getElementById('adminToolbar').classList.remove('active');
+                document.getElementById('btnToggleEdit').classList.remove('active-editing');
+                document.getElementById('editBtnText').textContent = "Chỉnh sửa";
+                showToast("Đã lưu và tắt chế độ chỉnh sửa!");
+            }
+        }
+
+        // Cập nhật trạng thái Admin trên giao diện
+        function setAdminState(adminActive) {
+            isUserAdmin = adminActive;
+            if (isUserAdmin) {
+                document.body.classList.add('is-admin');
+                document.getElementById('adminAuthBtn').classList.add('is-admin');
+                document.getElementById('authBtnText').textContent = "Đăng xuất";
+                document.getElementById('btnToggleEdit').style.display = "inline-flex";
+            } else {
+                isEditingMode = false;
+                document.body.classList.remove('is-admin', 'is-editing');
+                document.getElementById('adminToolbar').classList.remove('active');
+                document.getElementById('adminAuthBtn').classList.remove('is-admin');
+                document.getElementById('authBtnText').textContent = "Đăng nhập";
+                document.getElementById('btnToggleEdit').style.display = "none";
+                document.getElementById('btnToggleEdit').classList.remove('active-editing');
+                document.getElementById('editBtnText').textContent = "Chỉnh sửa";
+            }
+            renderCards();
+        }
 
         // Khởi tạo Firebase nếu có cấu hình
         if (typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
@@ -819,25 +900,12 @@
                 auth = firebase.auth();
                 db = firebase.firestore();
 
-                // Lắng nghe trạng thái đăng nhập
+                // Lắng nghe trạng thái đăng nhập Firebase
                 auth.onAuthStateChanged(user => {
-                    if (user) {
-                        isUserAdmin = true;
-                        document.body.classList.add('is-admin');
-                        document.getElementById('adminToolbar').classList.add('active');
-                        document.getElementById('adminAuthBtn').classList.add('is-admin');
-                        document.getElementById('authBtnText').textContent = "Đăng xuất";
-                    } else {
-                        isUserAdmin = false;
-                        document.body.classList.remove('is-admin');
-                        document.getElementById('adminToolbar').classList.remove('active');
-                        document.getElementById('adminAuthBtn').classList.remove('is-admin');
-                        document.getElementById('authBtnText').textContent = "Đăng nhập";
-                    }
-                    renderCards();
+                    const localAdmin = localStorage.getItem('kimchi_portal_admin_session') === 'true';
+                    setAdminState(!!user || localAdmin);
                 });
 
-                // Tải dữ liệu từ Firestore (bundle doc portal/links_data để tiết kiệm quota)
                 loadLinksFromFirebase();
             } catch (err) {
                 console.error("Lỗi khởi tạo Firebase:", err);
@@ -871,14 +939,9 @@
         }
 
         function loadLocalLinks() {
-            // Kiểm tra session admin đã lưu
-            if (localStorage.getItem('kimchi_portal_admin_session') === 'true') {
-                isUserAdmin = true;
-                document.body.classList.add('is-admin');
-                document.getElementById('adminToolbar').classList.add('active');
-                document.getElementById('adminAuthBtn').classList.add('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng xuất (quynhbupbe)";
-            }
+            // Kiểm tra session admin đã lưu để duy trì đăng nhập
+            const localAdmin = localStorage.getItem('kimchi_portal_admin_session') === 'true';
+            setAdminState(localAdmin);
 
             const saved = localStorage.getItem('kimchi_portal_links');
             if (saved) {
@@ -907,79 +970,38 @@
             }
         }
 
-        // Biến lưu trữ link đang chờ mở khóa
-        let pendingLockedUrl = null;
-
-        function handleCardClick(event, url, isLocked) {
-            if (isLocked) {
-                event.preventDefault();
-                pendingLockedUrl = url;
-                document.getElementById('pinInput').value = '';
-                document.getElementById('pinModal').classList.add('active');
-                setTimeout(() => document.getElementById('pinInput').focus(), 150);
-            }
-        }
-
-        function closePinModal() {
-            pendingLockedUrl = null;
-            document.getElementById('pinModal').classList.remove('active');
-        }
-
-        function submitPin() {
-            const pin = document.getElementById('pinInput').value.trim();
-            if (pin === "2509") {
-                const targetUrl = pendingLockedUrl;
-                closePinModal();
-                showToast("Mở khóa thành công!");
-                if (targetUrl) {
-                    window.open(targetUrl, '_blank');
-                }
-            } else {
-                alert("Mật mã không đúng! Vui lòng thử lại.");
-                document.getElementById('pinInput').value = '';
-                document.getElementById('pinInput').focus();
-            }
-        }
-
-        function handleCopyLockedLink(url, isLocked) {
-            if (isLocked) {
-                const pin = prompt("Liên kết này có mật mã bảo vệ. Vui lòng nhập 4 số mã pin:");
-                if (pin === "2509") {
-                    copyLink(url);
-                } else if (pin !== null) {
-                    alert("Sai mật mã!");
-                }
-            } else {
-                copyLink(url);
-            }
-        }
-
         // --- 2. RENDER GIAO DIỆN CÁC THẺ ---
         function renderCards() {
             const container = document.getElementById('gridMenu');
             container.innerHTML = '';
 
             linksList.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'card-item';
                 const isLocked = !!item.isLocked;
 
+                // Nếu mục bị khóa (ẩn) mà người dùng KHÔNG PHẢI là Admin thì KHÔNG HIỂN THỊ
+                if (isLocked && !isUserAdmin) {
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'card-item';
+
                 card.innerHTML = `
-                    <a href="${item.url}" target="_blank" class="card-left" onclick="handleCardClick(event, '${item.url}', ${isLocked})">
+                    <a href="${item.url}" target="_blank" class="card-left">
                         <div class="card-icon ${item.color}"><i class="${item.icon}"></i></div>
                         <div class="card-content">
                             <h3>
                                 ${escapeHtml(item.title)}
-                                ${isLocked ? '<i class="fa-solid fa-lock" style="color: #ef4444; font-size: 0.85rem; margin-left: 6px;" title="Nút có mật mã"></i>' : ''}
+                                ${isLocked ? '<span style="font-size: 0.7rem; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: normal; vertical-align: middle;"><i class="fa-solid fa-eye-slash"></i> Ẩn với khách</span>' : ''}
                             </h3>
                             <span>${escapeHtml(item.desc)}</span>
                         </div>
                     </a>
                     <div class="card-actions">
-                        <a href="${item.url}" target="_blank" class="action-icon" title="Mở trang" onclick="handleCardClick(event, '${item.url}', ${isLocked})">
-                            <i class="${isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-up-right-from-square'}" style="${isLocked ? 'color: #ef4444;' : ''}"></i>
+                        <a href="${item.url}" target="_blank" class="action-icon" title="Mở trang">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>
-                        <button class="action-icon copy-btn" onclick="handleCopyLockedLink('${item.url}', ${isLocked})" title="Sao chép link">
+                        <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                         <div class="admin-controls">
@@ -1015,14 +1037,9 @@
                 if (auth) {
                     try { auth.signOut(); } catch(e) {}
                 }
-                isUserAdmin = false;
                 localStorage.removeItem('kimchi_portal_admin_session');
-                document.body.classList.remove('is-admin');
-                document.getElementById('adminToolbar').classList.remove('active');
-                document.getElementById('adminAuthBtn').classList.remove('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng nhập";
-                renderCards();
-                showToast("Đã đăng xuất chế độ Admin!");
+                setAdminState(false);
+                showToast("Đã đăng xuất tài khoản!");
             } else {
                 document.getElementById('loginModal').classList.add('active');
             }
@@ -1042,17 +1059,10 @@
 
             // Kiểm tra mật khẩu của admin quynhbupbe
             if (pass === "Quynhchi@2019" || pass === "admin123") {
-                isUserAdmin = true;
-                document.body.classList.add('is-admin');
-                document.getElementById('adminToolbar').classList.add('active');
-                document.getElementById('adminAuthBtn').classList.add('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng xuất (quynhbupbe)";
-                closeAuthModal();
-                renderCards();
-                showToast("Chào mừng Quản trị viên quynhbupbe!");
-                
-                // Lưu session đăng nhập vào máy hiện tại
                 localStorage.setItem('kimchi_portal_admin_session', 'true');
+                setAdminState(true);
+                closeAuthModal();
+                showToast("Chào mừng Quản trị viên quynhbupbe!");
                 return;
             }
 
@@ -1061,6 +1071,8 @@
                 const firebaseEmail = "quynhbupbehp34@gmail.com";
                 auth.signInWithEmailAndPassword(firebaseEmail, pass)
                     .then(() => {
+                        localStorage.setItem('kimchi_portal_admin_session', 'true');
+                        setAdminState(true);
                         closeAuthModal();
                         showToast("Đăng nhập Admin thành công!");
                     })
