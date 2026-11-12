@@ -709,9 +709,36 @@
                     <option value="icon-indigo">Xanh tím than (Indigo)</option>
                 </select>
             </div>
+            <div class="form-group" style="background: rgba(239, 68, 68, 0.1); border: 1px dashed #ef4444; padding: 10px 12px; border-radius: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; color: #f87171; cursor: pointer; margin-bottom: 0;">
+                    <input type="checkbox" id="itemIsLocked" style="width: 18px; height: 18px; cursor: pointer;">
+                    <span><strong><i class="fa-solid fa-lock"></i> Khóa nút này bằng mật mã (2509)</strong></span>
+                </label>
+                <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; padding-left: 26px;">
+                    Khách bấm vào sẽ phải nhập mã 4 số 2509 mới mở được liên kết.
+                </div>
+            </div>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeItemModal()">Hủy</button>
                 <button class="btn-submit" onclick="saveItem()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: NHẬP MÃ PIN 4 SỐ (KHOÁ NÚT) -->
+    <div id="pinModal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 360px; text-align: center;">
+            <div style="font-size: 2.2rem; color: #ef4444; margin-bottom: 8px;">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 style="justify-content: center; margin-bottom: 6px;"><i class="fa-solid fa-lock"></i> Liên kết được bảo vệ</h3>
+            <p style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 16px;">Vui lòng nhập mật mã 4 số để tiếp tục:</p>
+            <div class="form-group">
+                <input type="password" id="pinInput" maxlength="4" class="form-control" placeholder="••••" style="text-align: center; font-size: 1.8rem; letter-spacing: 12px; font-weight: 800; padding: 6px;" autofocus onkeydown="if(event.key==='Enter') submitPin()">
+            </div>
+            <div class="modal-actions" style="justify-content: center; gap: 12px;">
+                <button class="btn-cancel" onclick="closePinModal()">Đóng</button>
+                <button class="btn-submit" style="background: #22c55e;" onclick="submitPin()">Mở khóa</button>
             </div>
         </div>
     </div>
@@ -880,6 +907,53 @@
             }
         }
 
+        // Biến lưu trữ link đang chờ mở khóa
+        let pendingLockedUrl = null;
+
+        function handleCardClick(event, url, isLocked) {
+            if (isLocked) {
+                event.preventDefault();
+                pendingLockedUrl = url;
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinModal').classList.add('active');
+                setTimeout(() => document.getElementById('pinInput').focus(), 150);
+            }
+        }
+
+        function closePinModal() {
+            pendingLockedUrl = null;
+            document.getElementById('pinModal').classList.remove('active');
+        }
+
+        function submitPin() {
+            const pin = document.getElementById('pinInput').value.trim();
+            if (pin === "2509") {
+                const targetUrl = pendingLockedUrl;
+                closePinModal();
+                showToast("Mở khóa thành công!");
+                if (targetUrl) {
+                    window.open(targetUrl, '_blank');
+                }
+            } else {
+                alert("Mật mã không đúng! Vui lòng thử lại.");
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinInput').focus();
+            }
+        }
+
+        function handleCopyLockedLink(url, isLocked) {
+            if (isLocked) {
+                const pin = prompt("Liên kết này có mật mã bảo vệ. Vui lòng nhập 4 số mã pin:");
+                if (pin === "2509") {
+                    copyLink(url);
+                } else if (pin !== null) {
+                    alert("Sai mật mã!");
+                }
+            } else {
+                copyLink(url);
+            }
+        }
+
         // --- 2. RENDER GIAO DIỆN CÁC THẺ ---
         function renderCards() {
             const container = document.getElementById('gridMenu');
@@ -888,20 +962,24 @@
             linksList.forEach((item, index) => {
                 const card = document.createElement('div');
                 card.className = 'card-item';
+                const isLocked = !!item.isLocked;
 
                 card.innerHTML = `
-                    <a href="${item.url}" target="_blank" class="card-left">
+                    <a href="${item.url}" target="_blank" class="card-left" onclick="handleCardClick(event, '${item.url}', ${isLocked})">
                         <div class="card-icon ${item.color}"><i class="${item.icon}"></i></div>
                         <div class="card-content">
-                            <h3>${escapeHtml(item.title)}</h3>
+                            <h3>
+                                ${escapeHtml(item.title)}
+                                ${isLocked ? '<i class="fa-solid fa-lock" style="color: #ef4444; font-size: 0.85rem; margin-left: 6px;" title="Nút có mật mã"></i>' : ''}
+                            </h3>
                             <span>${escapeHtml(item.desc)}</span>
                         </div>
                     </a>
                     <div class="card-actions">
-                        <a href="${item.url}" target="_blank" class="action-icon" title="Mở trang">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <a href="${item.url}" target="_blank" class="action-icon" title="Mở trang" onclick="handleCardClick(event, '${item.url}', ${isLocked})">
+                            <i class="${isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-up-right-from-square'}" style="${isLocked ? 'color: #ef4444;' : ''}"></i>
                         </a>
-                        <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
+                        <button class="action-icon copy-btn" onclick="handleCopyLockedLink('${item.url}', ${isLocked})" title="Sao chép link">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                         <div class="admin-controls">
@@ -1025,6 +1103,7 @@
             document.getElementById('customIconGroup').style.display = "none";
             previewCustomIcon("");
             document.getElementById('itemColor').value = "icon-blue";
+            document.getElementById('itemIsLocked').checked = false;
             document.getElementById('itemModal').classList.add('active');
         }
 
@@ -1053,6 +1132,7 @@
             }
 
             document.getElementById('itemColor').value = item.color || "icon-blue";
+            document.getElementById('itemIsLocked').checked = !!item.isLocked;
             document.getElementById('itemModal').classList.add('active');
         }
 
@@ -1074,13 +1154,14 @@
             }
 
             const color = document.getElementById('itemColor').value;
+            const isLocked = document.getElementById('itemIsLocked').checked;
 
             if (!title || !url) {
                 alert("Vui lòng điền tiêu đề và đường link!");
                 return;
             }
 
-            const newItem = { title, desc, url, icon, color };
+            const newItem = { title, desc, url, icon, color, isLocked };
 
             if (index >= 0) {
                 linksList[index] = newItem;
