@@ -687,7 +687,7 @@
                 <i class="fa-solid fa-map-location-dot"></i> Bản đồ
             </a>
             
-            <span id="address-text" class="highlight-address">Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, TP Hải Phòng : 0375.239.239</span>
+            <span id="address-text" class="highlight-address">Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, Tỉnh Hải Dương : 0375.239.239</span>
 
             <button class="footer-btn copy-address-btn" onclick="copyAddress()" title="Sao chép địa chỉ & SĐT">
                 <i class="fa-regular fa-copy"></i> Sao chép
@@ -1006,13 +1006,22 @@
             }
         }
 
-        // Hàm mở liên kết dưới dạng Popup Window ở giữa màn hình
+        // Hàm mở liên kết dưới dạng Popup Window căn chuẩn 100% chính giữa màn hình làm việc
         function openAsPopup(event, url) {
             if (event) event.preventDefault();
-            const w = Math.min(1080, window.screen.width * 0.92);
-            const h = Math.min(820, window.screen.height * 0.88);
-            const left = Math.max(0, (window.screen.width - w) / 2);
-            const top = Math.max(0, (window.screen.height - h) / 2);
+            
+            // Kích thước cửa sổ popup
+            const w = Math.min(1080, Math.floor(window.screen.availWidth * 0.9));
+            const h = Math.min(820, Math.floor(window.screen.availHeight * 0.88));
+            
+            // Tọa độ tính theo vị trí màn hình hiện tại của trình duyệt (hỗ trợ cả đa màn hình)
+            const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
+            const dualScreenTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
+            const screenWidth = window.innerWidth || document.documentElement.clientWidth || screen.width;
+            const screenHeight = window.innerHeight || document.documentElement.clientHeight || screen.height;
+
+            const left = Math.floor(dualScreenLeft + (screenWidth - w) / 2);
+            const top = Math.floor(dualScreenTop + (screenHeight - h) / 2);
             
             const popupWindow = window.open(
                 url,
@@ -1023,7 +1032,6 @@
             if (popupWindow) {
                 popupWindow.focus();
             } else {
-                // Nếu trình duyệt chặn popup, mở tab mới bình thường
                 window.open(url, '_blank');
             }
         }
@@ -1319,8 +1327,9 @@
 
         async function fetchWeather() {
             try {
-                const lat = 20.8651;
-                const lon = 106.6838;
+                // Tọa độ định vị chính xác từ Google Maps Kim Chi Mobile (20.9900464, 106.3276627)
+                const lat = 20.9900;
+                const lon = 106.3277;
                 const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
                 const data = await response.json();
                 
@@ -1332,13 +1341,13 @@
 
                     document.getElementById('weather').innerHTML = `
                         <i class="${icon}"></i>
-                        <span>X. Nam Sách - TP. Hải Phòng: ${temp}°C, ${weatherText}</span>
+                        <span>Thôn Thượng Đáp, Xã Nam Sách, Hải Dương: ${temp}°C, ${weatherText}</span>
                     `;
                 }
             } catch (err) {
                 document.getElementById('weather').innerHTML = `
                     <i class="fa-solid fa-location-dot"></i>
-                    <span>X. Nam Sách - TP. Hải Phòng: 28°C, Nắng nhẹ</span>
+                    <span>Thôn Thượng Đáp, Xã Nam Sách, Hải Dương: 19°C, Nắng nhẹ</span>
                 `;
             }
         }
