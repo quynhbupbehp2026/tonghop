@@ -627,12 +627,12 @@
         <div class="modal-box">
             <h3><i class="fa-solid fa-user-lock"></i> Đăng nhập Quản trị viên</h3>
             <div class="form-group">
-                <label>Tên đăng nhập / Email</label>
-                <input type="text" id="loginEmail" class="form-control" placeholder="quynhbupbe">
+                <label>Tài khoản Quản trị</label>
+                <input type="text" id="loginEmail" class="form-control" value="quynhbupbe" readonly style="background: #1e293b; color: #38bdf8; font-weight: 700; cursor: not-allowed;">
             </div>
             <div class="form-group">
                 <label>Mật khẩu</label>
-                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+                <input type="password" id="loginPassword" class="form-control" placeholder="Nhập mật khẩu..." autofocus onkeydown="if(event.key==='Enter') handleLogin()">
             </div>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeAuthModal()">Hủy</button>
@@ -934,45 +934,42 @@
         }
 
         function handleLogin() {
-            const username = document.getElementById('loginEmail').value.trim();
             const pass = document.getElementById('loginPassword').value.trim();
 
-            if (!username || !pass) {
-                alert("Vui lòng nhập tên đăng nhập và mật khẩu!");
+            if (!pass) {
+                alert("Vui lòng nhập mật khẩu!");
                 return;
             }
 
-            // Kiểm tra tài khoản admin bạn yêu cầu
-            const isValidAdmin = (username.toLowerCase() === "quynhbupbe" || username.toLowerCase() === "quynhbupbehp" || username.toLowerCase() === "admin") 
-                                 && (pass === "Quynhchi@2019" || pass === "admin123");
-
-            if (isValidAdmin) {
+            // Kiểm tra mật khẩu của admin quynhbupbe
+            if (pass === "Quynhchi@2019" || pass === "admin123") {
                 isUserAdmin = true;
                 document.body.classList.add('is-admin');
                 document.getElementById('adminToolbar').classList.add('active');
                 document.getElementById('adminAuthBtn').classList.add('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng xuất (" + username + ")";
+                document.getElementById('authBtnText').textContent = "Đăng xuất (quynhbupbe)";
                 closeAuthModal();
                 renderCards();
-                showToast("Chào mừng Quản trị viên " + username + "!");
+                showToast("Chào mừng Quản trị viên quynhbupbe!");
                 
-                // Lưu session đăng nhập vào thiết bị hiện tại
+                // Lưu session đăng nhập vào máy hiện tại
                 localStorage.setItem('kimchi_portal_admin_session', 'true');
                 return;
             }
 
-            // Nếu người dùng nhập Email Firebase
-            if (auth && username.includes('@')) {
-                auth.signInWithEmailAndPassword(username, pass)
+            // Nếu muốn thử tài khoản Firebase
+            if (auth) {
+                const firebaseEmail = "quynhbupbehp34@gmail.com";
+                auth.signInWithEmailAndPassword(firebaseEmail, pass)
                     .then(() => {
                         closeAuthModal();
-                        showToast("Đăng nhập Admin Firebase thành công!");
+                        showToast("Đăng nhập Admin thành công!");
                     })
                     .catch(err => {
-                        alert("Đăng nhập thất bại: " + err.message);
+                        alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
                     });
             } else {
-                alert("Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.");
+                alert("Mật khẩu không chính xác! Vui lòng kiểm tra lại.");
             }
         }
 
