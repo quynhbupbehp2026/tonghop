@@ -659,8 +659,8 @@
                 <input type="url" id="itemUrl" class="form-control" placeholder="https://...">
             </div>
             <div class="form-group">
-                <label>Biểu tượng (Icon)</label>
-                <select id="itemIcon" class="form-control">
+                <label>Biểu tượng (Icon có sẵn)</label>
+                <select id="itemIcon" class="form-control" onchange="onIconSelectChange(this.value)">
                     <option value="fa-solid fa-laptop-code">Máy tính / Phần mềm</option>
                     <option value="fa-solid fa-tags">Báo giá / Bảng giá</option>
                     <option value="fa-solid fa-microchip">Điểm Testpoint / Chip vi xử lý</option>
@@ -677,7 +677,24 @@
                     <option value="fa-solid fa-circle-info">Thông tin / Giới thiệu</option>
                     <option value="fa-solid fa-shield-halved">Bảo mật / Chống khóa</option>
                     <option value="fa-solid fa-headset">Hỗ trợ / Liên hệ</option>
+                    <option value="fa-solid fa-cart-shopping">Giỏ hàng / Bán máy</option>
+                    <option value="fa-solid fa-battery-full">Pin điện thoại</option>
+                    <option value="fa-solid fa-sim-card">SIM ghép / Khóa mạng</option>
+                    <option value="fa-solid fa-file-invoice-dollar">Hóa đơn / Công nợ</option>
+                    <option value="fa-solid fa-wifi">Wifi / Mạng Internet</option>
+                    <option value="fa-solid fa-camera">Camera / Máy ảnh</option>
+                    <option value="fa-solid fa-star">Ngôi sao / Yêu thích</option>
+                    <option value="custom">-- Nhập mã icon FontAwesome tùy chọn --</option>
                 </select>
+            </div>
+            <div class="form-group" id="customIconGroup" style="display: none;">
+                <label>Mã icon tùy chọn (Tra cứu trên fontawesome.com/icons)</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="customIconInput" class="form-control" placeholder="VD: fa-solid fa-wrench" oninput="previewCustomIcon(this.value)">
+                    <span id="customIconPreview" style="font-size: 1.5rem; width: 40px; text-align: center; color: #38bdf8;">
+                        <i class="fa-solid fa-icons"></i>
+                    </span>
+                </div>
             </div>
             <div class="form-group">
                 <label>Màu sắc nền biểu tượng</label>
@@ -977,6 +994,25 @@
             }
         }
 
+        function onIconSelectChange(val) {
+            const customGroup = document.getElementById('customIconGroup');
+            if (val === 'custom') {
+                customGroup.style.display = 'block';
+                document.getElementById('customIconInput').focus();
+            } else {
+                customGroup.style.display = 'none';
+            }
+        }
+
+        function previewCustomIcon(val) {
+            const preview = document.getElementById('customIconPreview');
+            if (val.trim()) {
+                preview.innerHTML = `<i class="${val.trim()}"></i>`;
+            } else {
+                preview.innerHTML = `<i class="fa-solid fa-icons"></i>`;
+            }
+        }
+
         // Mở Modal Thêm mới
         function openAddModal() {
             document.getElementById('itemModalTitle').innerHTML = '<i class="fa-solid fa-plus"></i> Thêm liên kết mới';
@@ -985,6 +1021,9 @@
             document.getElementById('itemDesc').value = "";
             document.getElementById('itemUrl').value = "";
             document.getElementById('itemIcon').value = "fa-solid fa-laptop-code";
+            document.getElementById('customIconInput').value = "";
+            document.getElementById('customIconGroup').style.display = "none";
+            previewCustomIcon("");
             document.getElementById('itemColor').value = "icon-blue";
             document.getElementById('itemModal').classList.add('active');
         }
@@ -999,7 +1038,20 @@
             document.getElementById('itemTitle').value = item.title;
             document.getElementById('itemDesc').value = item.desc;
             document.getElementById('itemUrl').value = item.url;
-            document.getElementById('itemIcon').value = item.icon || "fa-solid fa-laptop-code";
+            
+            const selectEl = document.getElementById('itemIcon');
+            const hasOption = Array.from(selectEl.options).some(opt => opt.value === item.icon);
+            if (hasOption) {
+                selectEl.value = item.icon;
+                document.getElementById('customIconGroup').style.display = "none";
+                document.getElementById('customIconInput').value = "";
+            } else {
+                selectEl.value = "custom";
+                document.getElementById('customIconGroup').style.display = "block";
+                document.getElementById('customIconInput').value = item.icon || "";
+                previewCustomIcon(item.icon || "");
+            }
+
             document.getElementById('itemColor').value = item.color || "icon-blue";
             document.getElementById('itemModal').classList.add('active');
         }
@@ -1014,7 +1066,13 @@
             const title = document.getElementById('itemTitle').value.trim();
             const desc = document.getElementById('itemDesc').value.trim();
             const url = document.getElementById('itemUrl').value.trim();
-            const icon = document.getElementById('itemIcon').value;
+            
+            let icon = document.getElementById('itemIcon').value;
+            if (icon === 'custom') {
+                const customVal = document.getElementById('customIconInput').value.trim();
+                icon = customVal ? customVal : "fa-solid fa-link";
+            }
+
             const color = document.getElementById('itemColor').value;
 
             if (!title || !url) {
