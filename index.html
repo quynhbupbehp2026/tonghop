@@ -153,6 +153,42 @@
             text-transform: uppercase;
         }
 
+        /* Khung chứa Đồng hồ và 2 Logo Android & Apple 2 bên */
+        .dashboard-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .side-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 125px;
+            height: 125px;
+            transition: transform 0.3s ease;
+        }
+
+        .side-logo:hover {
+            transform: scale(1.08);
+        }
+
+        .side-logo.android-logo {
+            color: #a4c639;
+            font-size: 6.8rem;
+            filter: drop-shadow(0 0 20px rgba(164, 198, 57, 0.5));
+        }
+
+        .side-logo.apple-logo {
+            color: #ffffff;
+            font-size: 6.8rem;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.55));
+        }
+
         /* Bảng thông tin Thời gian & Thời tiết nền đen tuyền bó sát */
         .info-dashboard {
             background: #000000;
@@ -164,7 +200,8 @@
             align-items: center;
             gap: 10px;
             max-width: 520px;
-            margin: 0 auto;
+            width: 100%;
+            margin: 0;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
         }
 
@@ -600,9 +637,22 @@
                 padding: 6px 12px;
                 font-size: 0.8rem;
             }
+            .dashboard-wrapper {
+                gap: 12px;
+            }
+            .side-logo {
+                width: 75px;
+                height: 75px;
+            }
+            .side-logo.android-logo, .side-logo.apple-logo {
+                font-size: 4.2rem;
+            }
         }
 
         @media (max-width: 480px) {
+            .side-logo {
+                display: none;
+            }
             .brand-title {
                 font-size: 1.5rem;
             }
@@ -645,17 +695,30 @@
                 <div class="brand-contact">QUYNH BUP BE : 0375 239 239</div>
             </div>
 
-            <!-- Bảng thông tin Thời gian & Thời tiết nền đen tuyền -->
-            <div class="info-dashboard">
-                <div class="clock-display" id="clock">00:00:00</div>
-                <div class="date-display">
-                    <span class="solar-date" id="solar-date">Đang tải ngày dương...</span>
-                    <span>•</span>
-                    <span class="lunar-date" id="lunar-date">Đang tải ngày âm...</span>
+            <!-- Khung bao gồm Logo Android + Bảng đồng hồ + Logo Apple -->
+            <div class="dashboard-wrapper">
+                <!-- Logo Android bên trái -->
+                <div class="side-logo android-logo" title="Android">
+                    <i class="fa-brands fa-android"></i>
                 </div>
-                <div class="weather-display" id="weather">
-                    <i class="fa-solid fa-spinner fa-spin"></i>
-                    <span>Đang cập nhật thời tiết...</span>
+
+                <!-- Bảng thông tin Thời gian & Thời tiết nền đen tuyền -->
+                <div class="info-dashboard">
+                    <div class="clock-display" id="clock">00:00:00</div>
+                    <div class="date-display">
+                        <span class="solar-date" id="solar-date">Đang tải ngày dương...</span>
+                        <span>•</span>
+                        <span class="lunar-date" id="lunar-date">Đang tải ngày âm...</span>
+                    </div>
+                    <div class="weather-display" id="weather">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span>Đang cập nhật thời tiết...</span>
+                    </div>
+                </div>
+
+                <!-- Logo Apple bên phải -->
+                <div class="side-logo apple-logo" title="Apple iOS">
+                    <i class="fa-brands fa-apple"></i>
                 </div>
             </div>
 
