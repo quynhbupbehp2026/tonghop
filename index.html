@@ -222,6 +222,7 @@
             height: 100%;
             object-fit: contain;
             display: block;
+            mix-blend-mode: screen;
         }
 
         /* Bảng thông tin Thời gian & Thời tiết nền đen tuyền bó sát */
@@ -409,7 +410,8 @@
 
         .card-content span {
             font-size: 0.82rem;
-            color: var(--text-muted);
+            color: #facc15; /* Chữ vàng nổi bật */
+            font-weight: 500;
             line-height: 1.35;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -929,6 +931,14 @@
         // --- 1. DỮ LIỆU MẪU BAN ĐẦU (FALLBACK / MẶC ĐỊNH) ---
         const DEFAULT_ITEMS = [
             {
+                title: "LINK TOOL",
+                desc: "Tổng hợp tool Mobile & PC",
+                url: "#popup-tools",
+                icon: "fa-solid fa-screwdriver-wrench",
+                color: "icon-red",
+                isToolPopup: true
+            },
+            {
                 title: "PHẦN MỀM",
                 desc: "Những máy đã test FRP + VoLTE",
                 url: "https://quynhbupbehp.github.io/phanmem/",
@@ -969,13 +979,6 @@
                 url: "https://drive.google.com/drive/u/3/folders/1hxbAfjfddXa3l9DiH4ZCpGMgwhi1AZUE",
                 icon: "fa-solid fa-unlock-keyhole",
                 color: "icon-pink"
-            },
-            {
-                title: "LINK TOOL",
-                desc: "Tổng hợp tool Mobile & PC",
-                url: "https://quynhbupbehp.github.io/driver/",
-                icon: "fa-solid fa-screwdriver-wrench",
-                color: "icon-red"
             },
             {
                 title: "ULTRA & ID APPLE",
@@ -1172,7 +1175,7 @@
                         <div class="card-content">
                             <h3>
                                 ${escapeHtml(item.title)}
-                                ${isLocked ? '<span style="font-size: 0.7rem; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: normal; vertical-align: middle;"><i class="fa-solid fa-eye-slash"></i> Ẩn với khách</span>' : ''}
+                                ${isLocked ? '<i class="fa-solid fa-eye-slash" style="color: #ef4444; font-size: 0.95rem; margin-left: 8px; vertical-align: middle;" title="Mục này đang ẩn với khách"></i>' : ''}
                             </h3>
                             <span>${escapeHtml(item.desc)}</span>
                         </div>
