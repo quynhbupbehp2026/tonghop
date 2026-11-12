@@ -118,15 +118,38 @@
             border-color: #f97316;
         }
 
-        /* Tiêu đề Kim Chi Mobile */
+        /* Khối tiêu đề thương hiệu DỊCH VỤ PHẦN MỀM ONLINE */
+        .brand-header-block {
+            margin-bottom: 20px;
+        }
+
         .brand-title {
-            font-size: 2.3rem;
-            font-weight: 800;
+            font-size: 2.2rem;
+            font-weight: 900;
             color: var(--brand-pink);
-            text-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+            text-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
             letter-spacing: 1px;
-            margin-bottom: 14px;
-            display: inline-block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .brand-contact {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #facc15;
+            text-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+            letter-spacing: 1px;
             text-transform: uppercase;
         }
 
@@ -581,7 +604,13 @@
 
         @media (max-width: 480px) {
             .brand-title {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
+            }
+            .brand-subtitle {
+                font-size: 0.85rem;
+            }
+            .brand-contact {
+                font-size: 1rem;
             }
             .clock-display {
                 font-size: 2rem;
@@ -610,7 +639,11 @@
                 </button>
             </div>
 
-            <h1 class="brand-title">Kim Chi Mobile</h1>
+            <div class="brand-header-block">
+                <h1 class="brand-title">DỊCH VỤ PHẦN MỀM ONLINE</h1>
+                <div class="brand-subtitle">MỞ KHÓA ICLOUD - MỞ MẠNG - NẠP TIẾNG VIỆT...</div>
+                <div class="brand-contact">QUYNH BUP BE : 0375 239 239</div>
+            </div>
 
             <!-- Bảng thông tin Thời gian & Thời tiết nền đen tuyền -->
             <div class="info-dashboard">
