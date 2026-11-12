@@ -54,30 +54,34 @@
             position: relative;
         }
 
-        /* Nút đăng nhập Admin góc trên */
+        /* Nút đăng nhập Admin cố định góc trên bên phải nổi bật */
         .admin-header-btn {
-            position: absolute;
-            top: 0;
-            right: 0;
-            background: rgba(30, 41, 59, 0.6);
-            border: 1px solid #334155;
-            color: #94a3b8;
-            padding: 6px 12px;
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            padding: 8px 16px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 999;
         }
         .admin-header-btn:hover {
             color: #ffffff;
-            background: rgba(236, 72, 153, 0.2);
+            background: var(--brand-pink);
             border-color: var(--brand-pink);
+            transform: translateY(-2px);
         }
         .admin-header-btn.is-admin {
-            background: rgba(34, 197, 94, 0.15);
+            background: rgba(34, 197, 94, 0.2);
             border-color: #22c55e;
             color: #4ade80;
         }
@@ -532,8 +536,11 @@
                 grid-template-columns: 1fr;
             }
             .admin-header-btn {
-                position: static;
-                margin-bottom: 12px;
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 0.8rem;
             }
         }
 
@@ -620,8 +627,8 @@
         <div class="modal-box">
             <h3><i class="fa-solid fa-user-lock"></i> Đăng nhập Quản trị viên</h3>
             <div class="form-group">
-                <label>Email Admin</label>
-                <input type="email" id="loginEmail" class="form-control" placeholder="admin@example.com">
+                <label>Tên đăng nhập / Email</label>
+                <input type="text" id="loginEmail" class="form-control" placeholder="quynhbupbe">
             </div>
             <div class="form-group">
                 <label>Mật khẩu</label>
@@ -816,6 +823,15 @@
         }
 
         function loadLocalLinks() {
+            // Kiểm tra session admin đã lưu
+            if (localStorage.getItem('kimchi_portal_admin_session') === 'true') {
+                isUserAdmin = true;
+                document.body.classList.add('is-admin');
+                document.getElementById('adminToolbar').classList.add('active');
+                document.getElementById('adminAuthBtn').classList.add('is-admin');
+                document.getElementById('authBtnText').textContent = "Đăng xuất (quynhbupbe)";
+            }
+
             const saved = localStorage.getItem('kimchi_portal_links');
             if (saved) {
                 try {
@@ -898,18 +914,16 @@
         function toggleAuthModal() {
             if (isUserAdmin) {
                 if (auth) {
-                    auth.signOut().then(() => {
-                        showToast("Đã đăng xuất Admin!");
-                    });
-                } else {
-                    isUserAdmin = false;
-                    document.body.classList.remove('is-admin');
-                    document.getElementById('adminToolbar').classList.remove('active');
-                    document.getElementById('adminAuthBtn').classList.remove('is-admin');
-                    document.getElementById('authBtnText').textContent = "Đăng nhập";
-                    renderCards();
-                    showToast("Đã thoát chế độ Admin!");
+                    try { auth.signOut(); } catch(e) {}
                 }
+                isUserAdmin = false;
+                localStorage.removeItem('kimchi_portal_admin_session');
+                document.body.classList.remove('is-admin');
+                document.getElementById('adminToolbar').classList.remove('active');
+                document.getElementById('adminAuthBtn').classList.remove('is-admin');
+                document.getElementById('authBtnText').textContent = "Đăng nhập";
+                renderCards();
+                showToast("Đã đăng xuất chế độ Admin!");
             } else {
                 document.getElementById('loginModal').classList.add('active');
             }
@@ -920,37 +934,45 @@
         }
 
         function handleLogin() {
-            const email = document.getElementById('loginEmail').value.trim();
+            const username = document.getElementById('loginEmail').value.trim();
             const pass = document.getElementById('loginPassword').value.trim();
 
-            if (!email || !pass) {
-                alert("Vui lòng nhập đầy đủ Email và Mật khẩu!");
+            if (!username || !pass) {
+                alert("Vui lòng nhập tên đăng nhập và mật khẩu!");
                 return;
             }
 
-            if (auth) {
-                auth.signInWithEmailAndPassword(email, pass)
+            // Kiểm tra tài khoản admin bạn yêu cầu
+            const isValidAdmin = (username.toLowerCase() === "quynhbupbe" || username.toLowerCase() === "quynhbupbehp" || username.toLowerCase() === "admin") 
+                                 && (pass === "Quynhchi@2019" || pass === "admin123");
+
+            if (isValidAdmin) {
+                isUserAdmin = true;
+                document.body.classList.add('is-admin');
+                document.getElementById('adminToolbar').classList.add('active');
+                document.getElementById('adminAuthBtn').classList.add('is-admin');
+                document.getElementById('authBtnText').textContent = "Đăng xuất (" + username + ")";
+                closeAuthModal();
+                renderCards();
+                showToast("Chào mừng Quản trị viên " + username + "!");
+                
+                // Lưu session đăng nhập vào thiết bị hiện tại
+                localStorage.setItem('kimchi_portal_admin_session', 'true');
+                return;
+            }
+
+            // Nếu người dùng nhập Email Firebase
+            if (auth && username.includes('@')) {
+                auth.signInWithEmailAndPassword(username, pass)
                     .then(() => {
                         closeAuthModal();
-                        showToast("Đăng nhập Admin thành công!");
+                        showToast("Đăng nhập Admin Firebase thành công!");
                     })
                     .catch(err => {
                         alert("Đăng nhập thất bại: " + err.message);
                     });
             } else {
-                // Chế độ demo khi chưa cấu hình Firebase
-                if (pass === "admin123" || email.includes("admin")) {
-                    isUserAdmin = true;
-                    document.body.classList.add('is-admin');
-                    document.getElementById('adminToolbar').classList.add('active');
-                    document.getElementById('adminAuthBtn').classList.add('is-admin');
-                    document.getElementById('authBtnText').textContent = "Đăng xuất";
-                    closeAuthModal();
-                    renderCards();
-                    showToast("Đăng nhập chế độ quản trị (Local) thành công!");
-                } else {
-                    alert("Sai thông tin đăng nhập! (Nếu chưa nối Firebase, bạn có thể thử pass: admin123)");
-                }
+                alert("Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.");
             }
         }
 
