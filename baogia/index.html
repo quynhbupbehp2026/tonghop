@@ -984,7 +984,8 @@
         let isLongPressTriggered = false;
 
         function startLongPress(e, type, id) {
-            // Cho phép nhấn giữ sửa tên cả ở chế độ thường lẫn chế độ sửa
+            // CHỈ cho phép nhấn giữ khi đang ở chế độ SỬA (isEditingMode = true)
+            if (!isEditingMode) return;
             isLongPressTriggered = false;
             if (longPressTimer) clearTimeout(longPressTimer);
             longPressTimer = setTimeout(() => {
@@ -1002,6 +1003,7 @@
         }
 
         function triggerRename(type, id) {
+            if (!isEditingMode) return;
             if (type === 'tab' || type === 'brand') {
                 const currentName = BRAND_TITLES[id] || (TABS_CONFIG.find(t => t.id === id) || {}).label || '';
                 const newName = prompt(`Nhập tên mới cho mục này:\n(Đang sửa: ${currentName})`, currentName);
@@ -1327,6 +1329,8 @@
                 const hasMatchClass = (isSearching && matchCount > 0) ? 'has-match' : '';
                 const countHtml = isSearching ? `<span class="tab-count">${matchCount}</span>` : '';
 
+                const tabTitle = isEditingMode ? "Nhấn giữ để sửa tên tab" : "Bấm để chuyển tab";
+
                 return `
                     <button
                         class="tab-btn ${isActive ? 'active' : ''} ${hasMatchClass}"
@@ -1334,7 +1338,7 @@
                         onpointerdown="startLongPress(event, 'tab', '${tab.id}')"
                         onpointerup="cancelLongPress()"
                         onpointerleave="cancelLongPress()"
-                        title="Bấm để chuyển tab, Nhấn giữ để sửa tên"
+                        title="${tabTitle}"
                     >
                         <span>${tab.label}</span>
                         ${countHtml}
