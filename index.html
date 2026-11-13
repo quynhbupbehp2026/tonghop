@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
     <title>QuynhBupBe</title>
     <!-- Favicon chữ Q màu hồng nổi bật -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%230f172a'/><text x='50%' y='68%' font-size='64' font-weight='900' font-family='Arial, sans-serif' fill='%23ec4899' text-anchor='middle'>Q</text></svg>">
@@ -161,13 +162,14 @@
             margin-top: 4px;
         }
 
-        .brand-contact {
+        .brand-contact, .brand-contact * {
             font-size: 1.15rem;
             font-weight: 900;
-            color: #ffffff;
+            color: #ffffff !important;
             text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
             letter-spacing: 1px;
             text-transform: uppercase;
+            text-decoration: none !important;
         }
 
         .social-btn {
@@ -1276,8 +1278,8 @@
             .admin-toolbar {
                 display: none !important;
             }
-            .footer-admin-actions {
-                display: none !important; /* Ẩn nút sửa/đăng nhập ở chân trang trên mobile */
+            .btn-toggle-edit {
+                display: none !important; /* Ẩn nút Chỉnh sửa */
             }
             .tab-admin-actions {
                 display: none !important; /* Ẩn nút sửa/xóa tab trong popup Tool Mobile */
@@ -1338,9 +1340,16 @@
                 white-space: nowrap;
                 letter-spacing: 0.2px;
             }
-            .brand-contact {
-                font-size: 0.95rem;
+            .brand-contact, .brand-contact * {
+                font-size: 0.95rem !important;
                 color: #ffffff !important;
+                text-decoration: none !important;
+            }
+            .weather-display {
+                font-size: 0.76rem !important;
+                padding: 4px 10px !important;
+                white-space: nowrap !important;
+                letter-spacing: -0.2px;
             }
             .brand-contact-wrapper {
                 gap: 8px;
@@ -1414,7 +1423,6 @@
                     <div class="clock-display" id="clock">00:00:00</div>
                     <div class="date-display">
                         <span class="solar-date" id="solar-date">Đang tải ngày dương...</span>
-                        <span>•</span>
                         <span class="lunar-date" id="lunar-date">Đang tải ngày âm...</span>
                     </div>
                     <div class="weather-display" id="weather">
