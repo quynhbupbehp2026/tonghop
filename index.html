@@ -2911,46 +2911,77 @@
                 }
             };
 
-            // Tuyệt đối không gọi navigator.geolocation (loại bỏ 100% popup xin quyền)
-            // Tự động nhận diện Tỉnh / Thành phố ngầm qua mạng internet
-            let resolved = false;
+            // Hàm chuẩn hóa tên địa danh tiếng Việt đẹp, ngắn gọn
+            const formatVNLocation = (city, region) => {
+                let c = (city || '').trim();
+                let r = (region || '').trim();
+                // Bỏ bớt chữ "Thành phố", "Tỉnh" nếu bị lặp
+                c = c.replace(/^(Thành phố|TP|Tỉnh)\s+/i, '');
+                r = r.replace(/^(Thành phố|TP|Tỉnh)\s+/i, '');
+                if (c && r && c.toLowerCase() !== r.toLowerCase()) {
+                    return `${c}, ${r}`;
+                }
+                return c || r || "Vị trí của bạn";
+            };
 
-            // Nguồn 1: ipwho.is (Rất chính xác theo tỉnh/thành tại Việt Nam)
+            // Bước 1: Lấy tọa độ mạng ngầm trước (100% không hỏi quyền)
+            let userLat = null;
+            let userLon = null;
+            let ipCity = "";
+            let ipRegion = "";
+
             try {
                 const res1 = await fetch('https://ipwho.is/');
                 const data1 = await res1.json();
                 if (data1 && data1.success !== false && data1.latitude && data1.longitude) {
-                    resolved = true;
-                    let displayName = data1.city || data1.region || "Việt Nam";
-                    if (data1.region && data1.city && !data1.city.includes(data1.region)) {
-                        displayName = `${data1.city}, ${data1.region}`;
-                    }
-                    await updateWeatherUI(data1.latitude, data1.longitude, displayName);
-                    return;
+                    userLat = data1.latitude;
+                    userLon = data1.longitude;
+                    ipCity = data1.city || "";
+                    ipRegion = data1.region || "";
                 }
-            } catch (err1) {}
+            } catch (e1) {}
 
-            // Nguồn 2: freeipapi.com (Dự phòng ngầm)
-            if (!resolved) {
+            if (!userLat) {
                 try {
                     const res2 = await fetch('https://freeipapi.com/api/json');
                     const data2 = await res2.json();
                     if (data2 && data2.latitude && data2.longitude) {
-                        resolved = true;
-                        let displayName2 = data2.cityName || data2.regionName || "Việt Nam";
-                        if (data2.regionName && data2.cityName && !data2.cityName.includes(data2.regionName)) {
-                            displayName2 = `${data2.cityName}, ${data2.regionName}`;
-                        }
-                        await updateWeatherUI(data2.latitude, data2.longitude, displayName2);
-                        return;
+                        userLat = data2.latitude;
+                        userLon = data2.longitude;
+                        ipCity = data2.cityName || "";
+                        ipRegion = data2.regionName || "";
                     }
-                } catch (err2) {}
+                } catch (e2) {}
             }
 
-            // Nguồn 3: Fallback địa chỉ mặc định khi hoàn toàn mất mạng ngoại tuyến
-            if (!resolved) {
-                await updateWeatherUI(defaultLat, defaultLon, defaultName);
+            // Bước 2: Khi đã có tọa độ ngầm, truy vấn địa danh tiếng Việt chuẩn xác nhất
+            if (userLat && userLon) {
+                let resolvedName = formatVNLocation(ipCity, ipRegion);
+
+                // Reverse geocoding ngầm để tra cứu địa danh chi tiết tiếng Việt
+                try {
+                    const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLat}&lon=${userLon}&zoom=11&addressdetails=1`, {
+                        headers: { 'Accept-Language': 'vi' }
+                    });
+                    const revData = await revRes.json();
+                    if (revData && revData.address) {
+                        const addr = revData.address;
+                        const state = addr.state || addr.province || addr.city || "";
+                        const county = addr.county || addr.district || addr.town || addr.city_district || "";
+                        if (county && state && county !== state) {
+                            resolvedName = formatVNLocation(county, state);
+                        } else if (state) {
+                            resolvedName = state;
+                        }
+                    }
+                } catch (eRev) {}
+
+                await updateWeatherUI(userLat, userLon, resolvedName);
+                return;
             }
+
+            // Fallback khi mất mạng hoàn toàn
+            await updateWeatherUI(defaultLat, defaultLon, defaultName);
         }
 
         function getWeatherText(code) {
