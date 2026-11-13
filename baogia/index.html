@@ -316,11 +316,39 @@
         .text-model-blue { color: #1d4ed8; }
         .text-model-dark { color: #0f172a; }
 
-        .price-cell {
+        .model-cell {
             cursor: pointer;
-            font-weight: 800;
             user-select: none;
             transition: background-color 0.15s ease;
+        }
+
+        .model-cell:hover {
+            opacity: 0.85;
+            text-decoration: underline;
+        }
+
+        /* Khi hàng được chọn (tô màu xanh lá toàn bộ hàng ngang) */
+        .price-table tr.row-selected,
+        .price-table tr.row-selected td {
+            background-color: #86efac !important; /* Xanh lá tươi đẹp mắt */
+            color: #064e3b !important;
+        }
+
+        .price-table tr.row-selected .text-model-red,
+        .price-table tr.row-selected .text-model-blue,
+        .price-table tr.row-selected .text-model-dark,
+        .price-table tr.row-selected .p-red,
+        .price-table tr.row-selected .p-blue,
+        .price-table tr.row-selected .p-purple,
+        .price-table tr.row-selected .price-text,
+        .price-table tr.row-selected .multi-price-item {
+            color: #064e3b !important;
+            font-weight: 900 !important;
+        }
+
+        .price-cell {
+            font-weight: 800;
+            user-select: none;
         }
 
         .price-text {
@@ -1072,6 +1100,21 @@
             }).join('');
         }
 
+        function handleRowSelect(trEl) {
+            if (!trEl) return;
+            const isCurrentlySelected = trEl.classList.contains('row-selected');
+            // Bỏ chọn tất cả các dòng khác trong bảng
+            document.querySelectorAll('.price-table tr.row-selected').forEach(r => {
+                if (r !== trEl) r.classList.remove('row-selected');
+            });
+            // Bật/tắt dòng hiện tại
+            if (isCurrentlySelected) {
+                trEl.classList.remove('row-selected');
+            } else {
+                trEl.classList.add('row-selected');
+            }
+        }
+
         function handleCellClick(el, itemTitle, rawVal, datasetKey, rowIndex, fieldKey, multiIndex) {
             if (isEditingMode) {
                 // Đang ở chế độ sửa giá: Hiện prompt chỉnh sửa
@@ -1084,9 +1127,7 @@
                 }
                 return;
             }
-
-            // Chế độ thông thường: Copy báo giá
-            handlePriceClick(el, itemTitle, rawVal);
+            // Không copy giá ở chế độ thông thường theo yêu cầu của user
         }
 
         function renderPriceCell(itemTitle, rawVal, colorClass = 'p-red', datasetKey = '', rowIndex = -1, fieldKey = '') {
@@ -1096,8 +1137,8 @@
             }
             const safeTitle = itemTitle.replace(/'/g, "\\'");
             const safeVal = (rawVal || '').replace(/'/g, "\\'");
-            const clickAttr = `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', '${datasetKey}', ${rowIndex}, '${fieldKey}')"`;
-            const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "Chạm để copy báo giá";
+            const clickAttr = isEditingMode ? `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', '${datasetKey}', ${rowIndex}, '${fieldKey}')"` : '';
+            const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "";
 
             return `
                 <td class="price-cell ${colorClass}" ${clickAttr} title="${titleTooltip}">
@@ -1154,8 +1195,8 @@
                                             <div class="multi-price-stack">
                                                 ${row.multiZin.map((v, mIdx) => {
                                                     const safeVal = (v || '').replace(/'/g, "\\'");
-                                                    const clickAttr = `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', 'manIphone', ${actualIdx}, 'zin', ${mIdx})"`;
-                                                    const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "Chạm để copy báo giá";
+                                                    const clickAttr = isEditingMode ? `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', 'manIphone', ${actualIdx}, 'zin', ${mIdx})"` : '';
+                                                    const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "";
                                                     return `<div class="multi-price-item p-red" ${clickAttr} title="${titleTooltip}">${v}</div>`;
                                                 }).join('')}
                                             </div>
@@ -1166,7 +1207,7 @@
                                 }
                                 return `
                                     <tr class="${rowCls}">
-                                        <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
+                                        <td class="text-model-dark model-cell" onclick="handleRowSelect(this.closest('tr'))" title="Bấm để chọn dòng">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${zinCellHtml}
                                         ${renderPriceCell(`Màn iPhone ${row.model} Lô`, row.lo, 'p-blue', 'manIphone', actualIdx, 'lo')}
                                         ${renderPriceCell(`Màn iPhone ${row.model} GX`, row.gx, 'p-purple', 'manIphone', actualIdx, 'gx')}
@@ -1211,7 +1252,7 @@
                                 const rowCls = getRowClass(row.highlight, actualIdx);
                                 return `
                                     <tr class="${rowCls}">
-                                        <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
+                                        <td class="text-model-dark model-cell" onclick="handleRowSelect(this.closest('tr'))" title="Bấm để chọn dòng">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${renderPriceCell(`Pin iPhone ${row.model} Rẻ`, row.re, 'p-red', 'pinIphone', actualIdx, 're')}
                                         ${renderPriceCell(`Pin iPhone ${row.model} DLC`, row.dlc, 'p-blue', 'pinIphone', actualIdx, 'dlc')}
                                         ${renderPriceCell(`Pin iPhone ${row.model} CD,DLC`, row.cddlc, 'p-purple', 'pinIphone', actualIdx, 'cddlc')}
@@ -1264,7 +1305,7 @@
                                 const hasPrice = isValidPrice(row.price);
                                 return `
                                     <tr class="${rowCls}">
-                                        <td class="${modelColor}">${highlightSearchText(row.model, searchQuery)}</td>
+                                        <td class="${modelColor} model-cell" onclick="handleRowSelect(this.closest('tr'))" title="Bấm để chọn dòng">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${hasPrice || isEditingMode
                                             ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue', datasetKey, actualIdx, 'price')
                                             : `<td><span class="contact-badge">Liên hệ</span></td>`
