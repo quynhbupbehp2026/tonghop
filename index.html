@@ -1443,7 +1443,7 @@
             {
                 title: "TESTPOINT",
                 desc: "Tra cứu điểm Testpoint",
-                url: "https://quynhbupbehp2026.github.io/testpoint/",
+                url: "./testpoint/",
                 icon: "fa-solid fa-microchip",
                 color: "icon-purple"
             },
@@ -1553,10 +1553,13 @@
 
         function ensureLinkToolFirst(items) {
             if (!items || items.length === 0) return items;
-            // Tự động chuyển link phanmem sang thư mục nội bộ ./phanmem/
+            // Tự động chuyển link phanmem và testpoint sang thư mục nội bộ
             items.forEach(it => {
                 if (it.title === "PHẦN MỀM" && it.url && it.url.includes("quynhbupbehp.github.io/phanmem")) {
                     it.url = "./phanmem/";
+                }
+                if (it.title === "TESTPOINT" && it.url && it.url.includes("testpoint")) {
+                    it.url = "./testpoint/";
                 }
             });
             const ltIndex = items.findIndex(it => it.title === "LINK TOOL" || it.url === "#popup-tools");
