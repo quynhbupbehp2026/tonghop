@@ -1765,7 +1765,7 @@
             {
                 title: "BÁO GIÁ",
                 desc: "Báo giá thay màn hình & Pin",
-                url: "https://quynhbupbehp.github.io/baogia/",
+                url: "./baogia/",
                 icon: "fa-solid fa-tags",
                 color: "icon-green"
             },
@@ -1893,13 +1893,18 @@
 
         function ensureLinkToolFirst(items) {
             if (!items || items.length === 0) return items;
-            // Tự động chuyển link phanmem và testpoint sang thư mục nội bộ
+            // Tự động chuyển link phanmem, testpoint và baogia sang thư mục nội bộ
             items.forEach(it => {
                 if (it.title === "PHẦN MỀM" && it.url && it.url.includes("quynhbupbehp.github.io/phanmem")) {
                     it.url = "./phanmem/";
                 }
                 if (it.title === "TESTPOINT" && it.url && it.url.includes("testpoint")) {
                     it.url = "./testpoint/";
+                }
+                if ((it.title || '').toUpperCase().includes("BÁO GIÁ") || (it.title || '').toUpperCase().includes("BAO GIA")) {
+                    if (it.url && it.url.includes("quynhbupbehp.github.io/baogia")) {
+                        it.url = "./baogia/";
+                    }
                 }
             });
             const ltIndex = items.findIndex(it => it.title === "LINK TOOL" || it.url === "#popup-tools");
@@ -2801,9 +2806,9 @@
             const extBtn = document.getElementById('webPreviewExternalBtn');
             extBtn.href = url;
 
-            // Ẩn nút "Mở tab mới" với Phần mềm, Testpoint và Tài khoản ngân hàng
+            // Ẩn nút "Mở tab mới" với Phần mềm, Testpoint, Báo giá và Tài khoản ngân hàng
             const titleUpper = (title || "").toUpperCase();
-            if (titleUpper.includes("PHẦN MỀM") || titleUpper.includes("PHANMEM") || titleUpper.includes("TESTPOINT") || titleUpper.includes("NGÂN HÀNG") || titleUpper.includes("CHUYENTIEN")) {
+            if (titleUpper.includes("PHẦN MỀM") || titleUpper.includes("PHANMEM") || titleUpper.includes("TESTPOINT") || titleUpper.includes("BÁO GIÁ") || titleUpper.includes("BAO GIA") || titleUpper.includes("NGÂN HÀNG") || titleUpper.includes("CHUYENTIEN")) {
                 extBtn.style.display = "none";
             } else {
                 extBtn.style.display = "inline-flex";

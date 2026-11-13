@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bảng Báo Giá Nhanh - Màn Hình & Pin Điện Thoại</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-body: #f8fafc;
+            --primary-purple: #7c3aed;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: #0f172a;
+            line-height: 1.35;
+            padding-bottom: 30px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: #ffffff;
+            border-bottom: 1px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(124, 58, 237, 0.08);
+        }
+
+        .header-inner {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 8px 10px 6px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--primary-purple);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--primary-purple);
+        }
+
+        .search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            color: #64748b;
+            pointer-events: none;
+            display: flex;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 66px 8px 34px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: var(--primary-purple);
+        }
+
+        .btn-clear-search {
+            position: absolute;
+            right: 6px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: none;
+            background: #cbd5e1;
+            color: #1e293b;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-scope-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 11px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .tabs-nav {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 0 10px 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tabs-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            border-color: transparent;
+            color: #ffffff;
+            background: var(--primary-purple) !important;
+            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.25);
+        }
+
+        .tab-btn.has-match:not(.active) {
+            background: #f3e8ff;
+            border-color: #d8b4fe;
+            color: #6b21a8;
+        }
+
+        .tab-count {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .tab-btn.active .tab-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .main-container {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 6px 8px 0;
+        }
+
+        .tables-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            align-items: start;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 5px 8px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-purple);
+        }
+
+        .card-header-title {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .card-header h2 {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .card-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .price-table th {
+            padding: 4px 6px;
+            font-size: 12px;
+            font-weight: 800;
+            border-bottom: 1px solid #94a3b8;
+            border-right: 1px solid #cbd5e1;
+            text-align: center;
+            line-height: 1.2;
+            overflow: hidden;
+        }
+
+        .price-table th:first-child {
+            text-align: left;
+            padding-left: 8px;
+        }
+
+        .price-table th:last-child {
+            border-right: none;
+        }
+
+        .price-table td {
+            padding: 3px 6px;
+            font-size: 13px;
+            height: 25px;
+            border-bottom: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            text-align: center;
+            vertical-align: middle;
+            line-height: 1.2;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .price-table td:first-child {
+            text-align: left;
+            padding-left: 8px;
+            font-weight: 700;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .price-table td:last-child {
+            border-right: none;
+        }
+
+        .price-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .row-even { background: #f8fafc; }
+        .row-odd { background: #ffffff; }
+        .row-green { background: #dcfce7; }
+        .row-purple { background: #f3e8ff; }
+        .row-blue { background: #dbeafe; }
+        .row-yellow { background: #fef9c3; }
+        .row-orange { background: #ffedd5; }
+        .row-red { background: #fee2e2; }
+
+        .text-model-red { color: #b91c1c; }
+        .text-model-blue { color: #1d4ed8; }
+        .text-model-dark { color: #0f172a; }
+
+        .price-cell {
+            cursor: pointer;
+            font-weight: 800;
+            user-select: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .price-text {
+            display: block;
+            width: 100%;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .p-red { color: #b91c1c; }
+        .p-blue { color: #1d4ed8; }
+        .p-purple { color: #6b21a8; }
+
+        @keyframes cellFlash {
+            0% { background-color: #d8b4fe; }
+            100% { background-color: transparent; }
+        }
+
+        .cell-clicked {
+            animation: cellFlash 0.35s ease-out;
+        }
+
+        .multi-price-stack {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .multi-price-item {
+            padding: 2px 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.2;
+            user-select: none;
+        }
+
+        .multi-price-item + .multi-price-item {
+            border-top: 1px solid #cbd5e1;
+        }
+
+        .empty-val {
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .contact-badge {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        mark {
+            background: #fde047;
+            color: #0f172a;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .empty-state {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 28px 16px;
+            text-align: center;
+        }
+
+        .empty-state h3 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .btn-reset-search {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary-purple);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .toast-check {
+            color: #34d399;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="top-bar">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <div class="brand-title">BẢNG BÁO GIÁ NHANH</div>
+                </div>
+            </div>
+
+            <div class="search-wrap">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Tìm kiếm..."
+                    oninput="handleSearch()"
+                >
+                <button id="clearSearchBtn" class="btn-clear-search hidden" onclick="clearSearch()">✕ Xóa</button>
+            </div>
+
+            <div id="searchScopeBar" class="search-scope-bar hidden">
+                <span id="searchResultCount">Tìm thấy 0 kết quả</span>
+            </div>
+        </div>
+
+        <nav class="tabs-nav" id="tabContainer"></nav>
+    </header>
+
+    <main class="main-container">
+        <div id="tablesContainer" class="tables-grid"></div>
+    </main>
+
+    <div id="toast" class="toast hidden">
+        <span class="toast-check">✔</span>
+        <span id="toastMsg">Đã copy!</span>
+    </div>
+
+    <textarea id="clipboardHelper" style="position:fixed;top:-999px;left:0;opacity:0;"></textarea>
+
+    <script>
+        const TABS_CONFIG = [
+            { id: 'man-iphone', label: 'Màn iPhone' },
+            { id: 'pin-iphone', label: 'Pin iPhone' },
+            { id: 'samsung', label: 'Samsung' },
+            { id: 'oppo-realme', label: 'OPPO - Realme' },
+            { id: 'vivo-vsmart', label: 'Vivo - Vsmart' },
+            { id: 'xiaomi-poco', label: 'MI' }
+        ];
+
+        const MAN_IPHONE_DATA = [
+            { model: '5S', zin: '-', lo: '', gx: '', highlight: '' },
+            { model: '6', zin: '350', lo: '300', gx: '', highlight: 'green' },
+            { model: '6S', zin: '400', lo: '300', gx: '', highlight: '' },
+            { model: '6P', zin: '400', lo: '350', gx: '', highlight: 'purple' },
+            { model: '6SP', zin: '450', lo: '350', gx: '', highlight: '' },
+            { model: '7', zin: '450', lo: '350', gx: '', highlight: 'blue' },
+            { model: '7P', zin: 'C 500 / 650', lo: '400', gx: '', highlight: 'green', multiZin: ['C 500', '650'] },
+            { model: '8', zin: '550', lo: '350', gx: '', highlight: '' },
+            { model: '8P', zin: '550 / 650', lo: '400', gx: '', highlight: 'yellow', multiZin: ['550', '650'] },
+            { model: 'X', zin: '1.550', lo: '500', gx: '750', highlight: 'green' },
+            { model: 'XR', zin: '900', lo: '0', gx: '550', highlight: '' },
+            { model: 'XS', zin: '1.600', lo: '500', gx: '750', highlight: 'purple' },
+            { model: 'XSM', zin: '1.800', lo: '550', gx: '900', highlight: '' },
+            { model: '11', zin: '950', lo: '0', gx: '550', highlight: 'blue' },
+            { model: '11 Pro', zin: '0', lo: '600', gx: '850', highlight: '' },
+            { model: '11 PRM', zin: '1.800', lo: '600', gx: '950', highlight: 'orange' },
+            { model: '12-12 Pro', zin: '-', lo: '600', gx: '1.100', highlight: '' },
+            { model: '12 PRM', zin: '3.000', lo: '800', gx: '1.400', highlight: 'purple' },
+            { model: '13', zin: '-', lo: '700', gx: '1200', highlight: '' },
+            { model: '13 Pro', zin: '-', lo: '800', gx: '1500', highlight: 'red' },
+            { model: '13 PRM', zin: '-', lo: '850', gx: '1500', highlight: '' },
+            { model: '14', zin: '-', lo: '700', gx: '1300', highlight: 'purple' },
+            { model: '14 Plus', zin: '', lo: '750', gx: '1.550', highlight: '' },
+            { model: '14 PRO', zin: '', lo: '850', gx: '1.500', highlight: 'green' },
+            { model: '14 PRM', zin: '', lo: '900', gx: '1.600', highlight: '' },
+            { model: '15', zin: '', lo: '', gx: '0', highlight: 'purple' },
+            { model: '15 PLUS', zin: '', lo: '', gx: '0', highlight: '' },
+            { model: '15 PRO', zin: '', lo: '', gx: '0', highlight: 'blue' },
+            { model: '15 PRM', zin: '', lo: '', gx: '', highlight: '' }
+        ];
+
+        const PIN_IPHONE_DATA = [
+            { model: '5S', re: '170', dlc: '200', cddlc: '', highlight: '' },
+            { model: '6G', re: '200', dlc: '', cddlc: '', highlight: 'green' },
+            { model: '6P', re: '200', dlc: '300', cddlc: '', highlight: '' },
+            { model: '6S', re: '200', dlc: '250', cddlc: '', highlight: 'blue' },
+            { model: '6SP', re: '250', dlc: '300', cddlc: '-', highlight: '' },
+            { model: '7G', re: '250', dlc: '300', cddlc: '-', highlight: 'yellow' },
+            { model: '7P', re: '250', dlc: '300', cddlc: '-', highlight: '' },
+            { model: '8G', re: '250', dlc: '300', cddlc: '-', highlight: 'red' },
+            { model: '8P', re: '300', dlc: '350', cddlc: '-', highlight: '' },
+            { model: 'X', re: '350', dlc: '400', cddlc: '-', highlight: 'yellow' },
+            { model: 'XR', re: '350', dlc: '400', cddlc: '-', highlight: '' },
+            { model: 'XS', re: '400', dlc: '450', cddlc: '-', highlight: 'green' },
+            { model: 'XSM', re: '400', dlc: '450', cddlc: '-', highlight: '' },
+            { model: '11', re: '400', dlc: '450', cddlc: '-', highlight: 'blue' },
+            { model: '11 PRO', re: '450', dlc: '500', cddlc: '-', highlight: '' },
+            { model: '11 PRM', re: '450', dlc: '500', cddlc: '-', highlight: 'red' },
+            { model: '12 - 12 Pro', re: '400', dlc: '450', cddlc: '550', highlight: '' },
+            { model: '12 PRM', re: '450', dlc: '', cddlc: '600', highlight: 'yellow' },
+            { model: '13', re: '450', dlc: '500', cddlc: '550', highlight: '' },
+            { model: '13 Pro', re: '500', dlc: '550', cddlc: '', highlight: 'yellow' },
+            { model: '13 PRM', re: '550', dlc: '550', cddlc: '650', highlight: '' },
+            { model: '14', re: '450', dlc: '500', cddlc: '', highlight: 'blue' },
+            { model: '14 Plus', re: '550', dlc: '600', cddlc: '', highlight: '' },
+            { model: '14 PRO', re: '600', dlc: '600', cddlc: '', highlight: 'yellow' },
+            { model: '14 PRM', re: '650', dlc: '600', cddlc: '650', highlight: '' },
+            { model: '15', re: '', dlc: '', cddlc: '', highlight: '' },
+            { model: '15 PRO', re: '', dlc: '', cddlc: '', highlight: 'green' },
+            { model: '15 Plus', re: '', dlc: '', cddlc: '', highlight: '' },
+            { model: '15 PRM', re: '', dlc: '', cddlc: '750', highlight: 'blue' },
+            { model: '12 Mini', re: '', dlc: '450', cddlc: '', highlight: '' },
+            { model: '13 Mini', re: '', dlc: '450', cddlc: '-', highlight: '' }
+        ];
+
+        const SAMSUNG_DATA = [
+            { model: 'A10 - M10', price: '400' },
+            { model: 'A11 - M11', price: '450' },
+            { model: 'A02 - M02 - A12 - M12 - M32 5G', price: '450' },
+            { model: 'A13', price: '450' },
+            { model: 'A14 - M14', price: '450' },
+            { model: 'A10s', price: '450' },
+            { model: 'A03 Core', price: '400' },
+            { model: 'A02s - A03 - A03s', price: '450' },
+            { model: 'A04', price: '450' },
+            { model: 'A04S - A13 (5G)', price: '450' },
+            { model: 'A04E', price: '450' },
+            { model: 'A05', price: '450' },
+            { model: 'A05S', price: '450' },
+            { model: 'A06 4G - (A06 5G 190)', price: '450' },
+            { model: 'A07', price: '450' },
+            { model: 'A20s', price: '450' },
+            { model: 'A21', price: '450' },
+            { model: 'A21s', price: '450' },
+            { model: 'M20', price: '450' },
+            { model: 'A23 - M23 5G - M33 5G', price: '450' },
+            { model: 'J4+ J6+', price: '400' },
+            { model: 'J7 Prime Trắng', price: '400' },
+            { model: 'J7 Prime Đen', price: '400' },
+            { model: 'M12', price: '450' }
+        ];
+
+        const OPPO_REALME_DATA = [
+            { model: 'A3S - A5 - C1 - C2', price: '400' },
+            { model: 'A5S - A7 - A12 - RM3', price: '400' },
+            { model: 'A15 - 15S - 16K - C11 - C12', price: '450' },
+            { model: 'A17 - 17K - A57 - A58 - A78 - A18 - A38', price: '450' },
+            { model: 'A52 - A72 - A92', price: '450' },
+            { model: 'A56 5G', price: '450' },
+            { model: 'A53 - A53s - A32 - A33 - 7i - C17', price: '450' },
+            { model: 'A31 - (A5-A9 2020) Realme 5 - 5i - C3 - C3i', price: '450' },
+            { model: '(A53 - A72 - A73 - A92 - Q2 - RM7 - A74) 5G', price: '450' },
+            { model: 'F1s', price: '400' },
+            { model: 'F7', price: '450' },
+            { model: 'F9', price: '450' },
+            { model: 'F11', price: '450' },
+            { model: 'F11 PRO', price: '500' },
+            { model: 'A16 - A16S - A54S - A56 4G - C25S', price: '450' },
+            { model: 'A1k', price: '450' },
+            { model: 'A3x - A3 Pro - A5 Pro - A60 - Realme C65', price: '450' },
+            { model: 'A54 5G - A75 5G - A93 - A94', price: '500' },
+            { model: 'A36 - A76', price: '450' },
+            { model: 'Realme 6 - Realme 7', price: '500' },
+            { model: 'A54 - A55 (4G)', price: '450' },
+            { model: 'C15 - C25', price: '450' },
+            { model: 'C20 - C11', price: '450' },
+            { model: 'C21y - C25y', price: '450' },
+            { model: 'C30 - C30S - C33', price: '450' },
+            { model: 'Realme C35 - NARZO 50A PRIME', price: '450' },
+            { model: 'C51 - C53 - C60 - Note 50 - Nazro N53', price: '450' },
+            { model: 'Realme 8i - 9i, Narzo 50 - A96-4G', price: '' },
+            { model: 'RENO 6Z - 7Z - 8Z - A95', price: '' }
+        ];
+
+        const VIVO_VSMART_DATA = [
+            { model: 'Y11 - Y12 - Y15 - Y17 - U10 - Y3', price: '400' },
+            { model: 'Y91 - 91C - Y93 - Y95 - Y1S', price: '400' },
+            { model: 'Y15A - Y15S - Y3S - Y20 - Y01 - Y02 - Y12S', price: '450' },
+            { model: 'Y81 - Y81S - Y83 - Y85', price: '400' },
+            { model: 'Y19 - Y5S - U3 - V11x', price: '450' },
+            { model: 'Y03 - Y03T - Y18', price: '450' },
+            { model: 'Y30 - Y50 - Y50s - Y51 - Y70s', price: '450' }
+        ];
+
+        const XIAOMI_POCO_DATA = [
+            { model: 'Redmi 9 - 9A - 9C - 10A', price: '400' },
+            { model: 'Redmi 9T - Note 9 - POCO M3', price: '200' },
+            { model: 'Redmi 10 5G', price: '450' },
+            { model: 'A1 - A2 - A2 Plus', price: '' },
+            { model: 'Note 7', price: '450' },
+            { model: 'Note 8', price: '450' },
+            { model: 'Note 8 PRO', price: '450' },
+            { model: 'Redmi 10 5G', price: '' },
+            { model: 'Note 9S - Note 9 Pro', price: '450' },
+            { model: 'Redmi 12', price: '450' },
+            { model: 'Poco C65 (Cáp L) - Redmi 13C', price: '450' },
+            { model: 'Redmi 10C - POCO C40 - C50', price: '450' },
+            { model: 'Redmi 14C - 14r - C71', price: '500' },
+            { model: 'Redmi 12C', price: '450' },
+            { model: 'Redmi A3', price: '' },
+            { model: 'C75', price: '450' },
+            { model: 'Redmi 10 4G', price: '450' }
+        ];
+
+        let activeTab = 'man-iphone';
+        let searchQuery = '';
+        let toastTimeout = null;
+
+        function removeVietnameseTones(str) {
+            return str
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .trim();
+        }
+
+        function isValidPrice(val) {
+            return val && val !== '-' && val !== '0' && val.trim() !== '';
+        }
+
+        function matchesQuery(text, query) {
+            if (!query || !query.trim()) return true;
+            const normText = removeVietnameseTones(text);
+            const normQuery = removeVietnameseTones(query);
+            const tokens = normQuery.split(/\s+/).filter(Boolean);
+            return tokens.every(token => normText.includes(token));
+        }
+
+        function highlightSearchText(text, query) {
+            if (!query || !query.trim()) return text;
+            const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            try {
+                const regex = new RegExp(`(${escaped})`, 'gi');
+                return text.replace(regex, '<mark>$1</mark>');
+            } catch (e) {
+                return text;
+            }
+        }
+
+        function copyToClipboard(text, customMsg) {
+            const helper = document.getElementById('clipboardHelper');
+            helper.value = text;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(customMsg || `Đã copy: ${text}`);
+            } catch (err) {
+                showToast('Không thể copy tự động!');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        function handlePriceClick(el, itemTitle, rawPrice) {
+            if (!isValidPrice(rawPrice)) return;
+            if (el) {
+                el.classList.remove('cell-clicked');
+                void el.offsetWidth;
+                el.classList.add('cell-clicked');
+            }
+            const cleanPrice = rawPrice.trim();
+            const formattedQuote = `${itemTitle}: ${cleanPrice}k`;
+            copyToClipboard(formattedQuote, `Đã copy: ${formattedQuote}`);
+        }
+
+        function getFilteredDataByTab() {
+            return {
+                'man-iphone': MAN_IPHONE_DATA.filter(r => matchesQuery(`man iphone ${r.model}`, searchQuery)),
+                'pin-iphone': PIN_IPHONE_DATA.filter(r => matchesQuery(`pin iphone ${r.model}`, searchQuery)),
+                'samsung': SAMSUNG_DATA.filter(r => matchesQuery(`samsung lcd ${r.model}`, searchQuery)),
+                'oppo-realme': OPPO_REALME_DATA.filter(r => matchesQuery(`oppo realme ${r.model}`, searchQuery)),
+                'vivo-vsmart': VIVO_VSMART_DATA.filter(r => matchesQuery(`vivo vsmart ${r.model}`, searchQuery)),
+                'xiaomi-poco': XIAOMI_POCO_DATA.filter(r => matchesQuery(`xiaomi poco redmi ${r.model}`, searchQuery))
+            };
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            renderTabs();
+            renderTables();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const scopeBar = document.getElementById('searchScopeBar');
+
+            if (searchQuery.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+                scopeBar.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+                scopeBar.classList.add('hidden');
+            }
+            renderTabs();
+            renderTables();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('searchScopeBar').classList.add('hidden');
+            input.focus();
+            renderTabs();
+            renderTables();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabContainer');
+            const isSearching = searchQuery.trim().length > 0;
+            const filteredMap = isSearching ? getFilteredDataByTab() : null;
+
+            container.innerHTML = TABS_CONFIG.map(tab => {
+                const isActive = activeTab === tab.id;
+                const matchCount = isSearching ? filteredMap[tab.id].length : 0;
+                const hasMatchClass = (isSearching && matchCount > 0) ? 'has-match' : '';
+                const countHtml = isSearching ? `<span class="tab-count">${matchCount}</span>` : '';
+
+                return `
+                    <button
+                        class="tab-btn ${isActive ? 'active' : ''} ${hasMatchClass}"
+                        onclick="switchTab('${tab.id}')"
+                    >
+                        <span>${tab.label}</span>
+                        ${countHtml}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPriceCell(itemTitle, rawVal, colorClass = 'p-red') {
+            if (!isValidPrice(rawVal)) {
+                return `<td><span class="empty-val">${rawVal || ''}</span></td>`;
+            }
+            const safeTitle = itemTitle.replace(/'/g, "\\'");
+            const safeVal = rawVal.replace(/'/g, "\\'");
+            return `
+                <td class="price-cell ${colorClass}" onclick="handlePriceClick(this, '${safeTitle}', '${safeVal}')" title="Chạm để copy báo giá">
+                    <span class="price-text">${rawVal}</span>
+                </td>
+            `;
+        }
+
+        function getRowClass(highlight, idx) {
+            if (highlight === 'green') return 'row-green';
+            if (highlight === 'purple') return 'row-purple';
+            if (highlight === 'blue') return 'row-blue';
+            if (highlight === 'yellow') return 'row-yellow';
+            if (highlight === 'orange') return 'row-orange';
+            if (highlight === 'red') return 'row-red';
+            return idx % 2 === 1 ? 'row-even' : 'row-odd';
+        }
+
+        function renderManIphoneTable(rows) {
+            if (rows.length === 0) return '';
+            return `
+                <section class="table-card">
+                    <div class="card-header">
+                        <div class="card-header-title">
+                            <h2>Màn iPhone</h2>
+                        </div>
+                        <span class="card-badge">${rows.length} dòng</span>
+                    </div>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>iPhone</th>
+                                <th style="width:62px">Zin</th>
+                                <th style="width:54px">Lô</th>
+                                <th style="width:58px">GX</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map((row, idx) => {
+                                const rowCls = getRowClass(row.highlight, idx);
+                                let zinCellHtml = '';
+                                if (row.multiZin) {
+                                    const safeTitle = `Màn iPhone ${row.model} Zin`.replace(/'/g, "\\'");
+                                    zinCellHtml = `
+                                        <td style="padding:0;">
+                                            <div class="multi-price-stack">
+                                                ${row.multiZin.map(v => {
+                                                    const safeVal = v.replace(/'/g, "\\'");
+                                                    return `<div class="multi-price-item p-red" onclick="handlePriceClick(this, '${safeTitle}', '${safeVal}')">${v}</div>`;
+                                                }).join('')}
+                                            </div>
+                                        </td>
+                                    `;
+                                } else {
+                                    zinCellHtml = renderPriceCell(`Màn iPhone ${row.model} Zin`, row.zin, 'p-red');
+                                }
+                                return `
+                                    <tr class="${rowCls}">
+                                        <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
+                                        ${zinCellHtml}
+                                        ${renderPriceCell(`Màn iPhone ${row.model} Lô`, row.lo, 'p-blue')}
+                                        ${renderPriceCell(`Màn iPhone ${row.model} GX`, row.gx, 'p-purple')}
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </section>
+            `;
+        }
+
+        function renderPinIphoneTable(rows) {
+            if (rows.length === 0) return '';
+            return `
+                <section class="table-card">
+                    <div class="card-header">
+                        <div class="card-header-title">
+                            <h2>Pin iPhone</h2>
+                        </div>
+                        <span class="card-badge">${rows.length} dòng</span>
+                    </div>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>iPhone</th>
+                                <th style="width:56px">RẺ</th>
+                                <th style="width:56px">DLC</th>
+                                <th style="width:62px">CD,DLC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map((row, idx) => {
+                                const rowCls = getRowClass(row.highlight, idx);
+                                return `
+                                    <tr class="${rowCls}">
+                                        <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
+                                        ${renderPriceCell(`Pin iPhone ${row.model} Rẻ`, row.re, 'p-red')}
+                                        ${renderPriceCell(`Pin iPhone ${row.model} DLC`, row.dlc, 'p-blue')}
+                                        ${renderPriceCell(`Pin iPhone ${row.model} CD,DLC`, row.cddlc, 'p-purple')}
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </section>
+            `;
+        }
+
+        function renderBrandTable({ title, subtitle, prefixName, rows }) {
+            if (rows.length === 0) return '';
+            return `
+                <section class="table-card">
+                    <div class="card-header">
+                        <div class="card-header-title">
+                            <h2>${title}</h2>
+                            ${subtitle ? `<span style="font-size:11px;opacity:0.9;">(${subtitle})</span>` : ''}
+                        </div>
+                        <span class="card-badge">${rows.length} mục</span>
+                    </div>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Dòng máy</th>
+                                <th style="width:72px">Giá</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map((row, idx) => {
+                                const rowCls = idx % 2 === 1 ? 'row-even' : 'row-odd';
+                                const modelColor = idx % 2 === 0 ? 'text-model-red' : 'text-model-blue';
+                                const hasPrice = isValidPrice(row.price);
+                                return `
+                                    <tr class="${rowCls}">
+                                        <td class="${modelColor}">${highlightSearchText(row.model, searchQuery)}</td>
+                                        ${hasPrice
+                                            ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue')
+                                            : `<td><span class="contact-badge">Liên hệ</span></td>`
+                                        }
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </section>
+            `;
+        }
+
+        function renderTables() {
+            const container = document.getElementById('tablesContainer');
+            const isSearching = searchQuery.trim().length > 0;
+            const filteredMap = getFilteredDataByTab();
+
+            const totalGlobalMatches = Object.values(filteredMap).reduce((sum, arr) => sum + arr.length, 0);
+
+            const manIp = isSearching ? filteredMap['man-iphone'] : (activeTab === 'man-iphone' ? MAN_IPHONE_DATA : []);
+            const pinIp = isSearching ? filteredMap['pin-iphone'] : (activeTab === 'pin-iphone' ? PIN_IPHONE_DATA : []);
+            const samsung = isSearching ? filteredMap['samsung'] : (activeTab === 'samsung' ? SAMSUNG_DATA : []);
+            const oppo = isSearching ? filteredMap['oppo-realme'] : (activeTab === 'oppo-realme' ? OPPO_REALME_DATA : []);
+            const vivo = isSearching ? filteredMap['vivo-vsmart'] : (activeTab === 'vivo-vsmart' ? VIVO_VSMART_DATA : []);
+            const xiaomi = isSearching ? filteredMap['xiaomi-poco'] : (activeTab === 'xiaomi-poco' ? XIAOMI_POCO_DATA : []);
+
+            if (isSearching) {
+                document.getElementById('searchResultCount').textContent = `Tìm thấy ${totalGlobalMatches} kết quả trên toàn bộ bảng giá`;
+            }
+
+            if (isSearching && totalGlobalMatches === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Không tìm thấy "${searchQuery}"</h3>
+                        <p>Thử nhập tên ngắn gọn hơn (vd: 12 prm, a12, redmi 9, y15...)</p>
+                        <button class="btn-reset-search" onclick="clearSearch()">Xóa tìm kiếm</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const blocks = [
+                renderManIphoneTable(manIp),
+                renderPinIphoneTable(pinIp),
+                renderBrandTable({
+                    title: 'SAMSUNG',
+                    subtitle: 'Màn LCD (Rẻ)',
+                    prefixName: 'Màn Samsung',
+                    rows: samsung
+                }),
+                renderBrandTable({
+                    title: 'OPPO - REALME',
+                    subtitle: '',
+                    prefixName: 'Màn',
+                    rows: oppo
+                }),
+                renderBrandTable({
+                    title: 'VIVO - VSMART',
+                    subtitle: '',
+                    prefixName: 'Màn Vivo',
+                    rows: vivo
+                }),
+                renderBrandTable({
+                    title: 'XIAOMI - POCO',
+                    subtitle: '',
+                    prefixName: 'Màn Xiaomi',
+                    rows: xiaomi
+                })
+            ].filter(Boolean);
+
+            container.innerHTML = blocks.join('');
+        }
+
+        renderTabs();
+        renderTables();
+    </script>
+</body>
+</html>
+```eof
