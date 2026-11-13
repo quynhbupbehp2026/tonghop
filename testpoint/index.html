@@ -30,6 +30,8 @@
     .header-actions { display: flex; align-items: center; gap: 10px; }
     .copy-btn { background: #262832; border: 1px solid #3b3d46; color: #818cf8; font-size: 14px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-weight: 500; }
     .copy-btn:hover { background: #30323d; border-color: #6366f1; color: #a5b4fc; }
+    .btn-back-modal { background: #262832; border: 1px solid #3b3d46; color: #e2e8f0; font-size: 13.5px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-weight: 500; }
+    .btn-back-modal:hover { background: #30323d; border-color: #6366f1; color: #fff; }
     .close-btn { background: none; border: none; color: #aaa; font-size: 20px; cursor: pointer; transition: 0.2s; }
     .close-btn:hover { color: #fff; }
     
@@ -101,6 +103,9 @@
           </button>
           <button class="copy-btn" onclick="copyImage()" title="Sao chép ảnh vào clipboard">
             <i id="copyIcon" class="fa-regular fa-copy"></i> <span id="copyText">Sao chép</span>
+          </button>
+          <button class="btn-back-modal" onclick="goBackToSearch()" title="Quay lại ô tìm kiếm">
+            <i class="fa-solid fa-arrow-left"></i> <span>Quay Lại</span>
           </button>
           <button class="close-btn" onclick="closeModal()">&times;</button>
         </div>
@@ -345,6 +350,16 @@
 
     function closeModal() {
       document.getElementById('imageModal').style.display = 'none';
+    }
+
+    function goBackToSearch() {
+      closeModal();
+      const input = document.getElementById('searchInput');
+      if (input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      }
     }
 
     const ZOOM_MIN = 0.2, ZOOM_MAX = 6, ZOOM_STEP = 1.25;
