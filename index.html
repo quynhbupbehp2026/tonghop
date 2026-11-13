@@ -561,6 +561,50 @@
             border-color: rgba(56, 189, 248, 0.25);
         }
 
+        /* MENU TÙY CHỌN SAO CHÉP */
+        .copy-dropdown-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .copy-dropdown-menu {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 6px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 170px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.2);
+            z-index: 1000;
+        }
+        .copy-dropdown-menu.active {
+            display: flex;
+        }
+        .copy-dropdown-item {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .copy-dropdown-item:hover {
+            background: #1e293b;
+            color: #38bdf8;
+        }
+
         .footer-admin-actions {
             display: none;
             align-items: center;
@@ -1669,9 +1713,19 @@
             
             <span id="address-text" class="highlight-address">Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng : 0375.239.239</span>
 
-            <button class="footer-btn copy-address-btn" onclick="copyAddress()" title="Sao chép địa chỉ & SĐT">
-                <i class="fa-regular fa-copy"></i> Sao chép
-            </button>
+            <div class="copy-dropdown-wrapper">
+                <button class="footer-btn copy-address-btn" onclick="toggleCopyMenu(event)" title="Tùy chọn sao chép">
+                    <i class="fa-regular fa-copy"></i> Sao chép
+                </button>
+                <div id="copyDropdownMenu" class="copy-dropdown-menu">
+                    <button type="button" class="copy-dropdown-item" onclick="copyAddressText(event)">
+                        <i class="fa-solid fa-font text-sky-400"></i> Sao Chép Chữ
+                    </button>
+                    <button type="button" class="copy-dropdown-item" onclick="copyAddressMapLink(event)">
+                        <i class="fa-solid fa-link text-pink-400"></i> Sao Chép Link
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Nhóm nút Đăng nhập / Chỉnh sửa ở dưới chân trang cho mobile -->
@@ -3392,6 +3446,42 @@
             return 'fa-solid fa-cloud';
         }
         fetchWeather();
+
+        function toggleCopyMenu(event) {
+            if (event) {
+                event.stopPropagation();
+            }
+            const menu = document.getElementById('copyDropdownMenu');
+            if (menu) {
+                menu.classList.toggle('active');
+            }
+        }
+
+        function copyAddressText(event) {
+            if (event) event.stopPropagation();
+            const text = document.getElementById('address-text').textContent.trim();
+            copyToClipboard(text, "Đã sao chép chữ: Địa chỉ & SĐT!");
+            closeCopyMenu();
+        }
+
+        function copyAddressMapLink(event) {
+            if (event) event.stopPropagation();
+            const mapLink = "https://maps.app.goo.gl/eackWj9gVpWjQmv56";
+            copyToClipboard(mapLink, "Đã sao chép link Bản đồ!");
+            closeCopyMenu();
+        }
+
+        function closeCopyMenu() {
+            const menu = document.getElementById('copyDropdownMenu');
+            if (menu) menu.classList.remove('active');
+        }
+
+        // Bấm ra ngoài thì đóng menu sao chép
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.copy-dropdown-wrapper')) {
+                closeCopyMenu();
+            }
+        });
 
         function copyLink(url) {
             copyToClipboard(url, "Đã sao chép link!");
