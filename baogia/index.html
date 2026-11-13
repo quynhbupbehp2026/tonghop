@@ -254,16 +254,26 @@
         }
 
         .card-header {
+            display: none !important; /* Ẩn dòng màu hồng ở các tab */
             flex-shrink: 0;
             padding: 6px 10px;
             color: #ffffff;
-            display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #ec4899; /* Nền Hồng cố định */
+            background: #ec4899;
             border-bottom: 1px solid #db2777;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
             z-index: 20;
+        }
+
+        /* Khi tìm kiếm: hiển thị tiêu đề để phân biệt các hãng */
+        .tables-grid.is-search-mode .card-header {
+            display: flex !important;
+        }
+
+        /* Khi ở chế độ chỉnh sửa trên PC: hiển thị để thao tác Thêm dòng / Thêm cột */
+        body.is-editing .card-header {
+            display: flex !important;
         }
 
         .card-header-title {
