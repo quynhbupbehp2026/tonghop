@@ -1406,6 +1406,16 @@
             loadLocalLinks();
         }
 
+        function ensureLinkToolFirst(items) {
+            if (!items || items.length === 0) return items;
+            const ltIndex = items.findIndex(it => it.title === "LINK TOOL" || it.url === "#popup-tools");
+            if (ltIndex > 0) {
+                const [ltItem] = items.splice(ltIndex, 1);
+                items.unshift(ltItem);
+            }
+            return items;
+        }
+
         // Tải dữ liệu từ Firestore
         function loadLinksFromFirebase() {
             if (!db) {
@@ -1414,7 +1424,7 @@
             }
             db.collection("portal").doc("links_data").onSnapshot(doc => {
                 if (doc.exists && doc.data().items) {
-                    linksList = doc.data().items;
+                    linksList = ensureLinkToolFirst(doc.data().items);
                     // Cập nhật lại cache local để dùng khi offline
                     localStorage.setItem('kimchi_portal_links', JSON.stringify(linksList));
                 } else {
@@ -1435,7 +1445,7 @@
             const saved = localStorage.getItem('kimchi_portal_links');
             if (saved) {
                 try {
-                    linksList = JSON.parse(saved);
+                    linksList = ensureLinkToolFirst(JSON.parse(saved));
                 } catch(e) {
                     linksList = [...DEFAULT_ITEMS];
                 }
@@ -1870,12 +1880,11 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="action-icon" title="Mở trang" onclick="handleCardAction(event, '${item.url}', ${isToolPopup})">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </button>
+                        ${!isToolPopup && item.url !== "#popup-tools" ? `
                         <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
                             <i class="fa-regular fa-copy"></i>
                         </button>
+                        ` : ''}
                         <div class="admin-controls">
                             <button class="admin-btn edit-btn" onclick="openEditModal(${index})" title="Chỉnh sửa">
                                 <i class="fa-solid fa-pen"></i>
