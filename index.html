@@ -2911,75 +2911,45 @@
                 }
             };
 
-            // Hàm lấy vị trí qua IP nhanh 100% không hỏi quyền
-            const fetchByIP = async () => {
-                try {
-                    const ipRes = await fetch('https://ipwho.is/');
-                    const ipData = await ipRes.json();
-                    if (ipData && ipData.success !== false && ipData.latitude && ipData.longitude) {
-                        const city = ipData.city || ipData.region || "Việt Nam";
-                        await updateWeatherUI(ipData.latitude, ipData.longitude, city);
-                        return true;
+            // Tuyệt đối không gọi navigator.geolocation (loại bỏ 100% popup xin quyền)
+            // Tự động nhận diện Tỉnh / Thành phố ngầm qua mạng internet
+            let resolved = false;
+
+            // Nguồn 1: ipwho.is (Rất chính xác theo tỉnh/thành tại Việt Nam)
+            try {
+                const res1 = await fetch('https://ipwho.is/');
+                const data1 = await res1.json();
+                if (data1 && data1.success !== false && data1.latitude && data1.longitude) {
+                    resolved = true;
+                    let displayName = data1.city || data1.region || "Việt Nam";
+                    if (data1.region && data1.city && !data1.city.includes(data1.region)) {
+                        displayName = `${data1.city}, ${data1.region}`;
                     }
-                } catch (e1) {}
+                    await updateWeatherUI(data1.latitude, data1.longitude, displayName);
+                    return;
+                }
+            } catch (err1) {}
 
+            // Nguồn 2: freeipapi.com (Dự phòng ngầm)
+            if (!resolved) {
                 try {
-                    const ipRes2 = await fetch('https://ipapi.co/json/');
-                    const ipData2 = await ipRes2.json();
-                    if (ipData2 && ipData2.latitude && ipData2.longitude) {
-                        const city2 = ipData2.city || ipData2.region || "Việt Nam";
-                        await updateWeatherUI(ipData2.latitude, ipData2.longitude, city2);
-                        return true;
-                    }
-                } catch (e2) {}
-
-                return false;
-            };
-
-            // Ưu tiên 1: Thử lấy GPS nếu người dùng đã bật sẵn (không chờ quá 2 giây)
-            if (navigator.geolocation) {
-                let resolved = false;
-                navigator.geolocation.getCurrentPosition(
-                    async (pos) => {
+                    const res2 = await fetch('https://freeipapi.com/api/json');
+                    const data2 = await res2.json();
+                    if (data2 && data2.latitude && data2.longitude) {
                         resolved = true;
-                        const uLat = pos.coords.latitude;
-                        const uLon = pos.coords.longitude;
-                        let resolvedName = "Vị trí của bạn";
-                        try {
-                            const gRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${uLat}&lon=${uLon}&zoom=10&addressdetails=1`, {
-                                headers: { 'Accept-Language': 'vi' }
-                            });
-                            const gData = await gRes.json();
-                            if (gData && gData.address) {
-                                const addr = gData.address;
-                                const city = addr.city || addr.state || addr.province || addr.county || "";
-                                const district = addr.suburb || addr.district || "";
-                                resolvedName = (district && city && district !== city) ? `${district}, ${city}` : (city || resolvedName);
-                            }
-                        } catch (e) {}
-                        await updateWeatherUI(uLat, uLon, resolvedName);
-                    },
-                    async () => {
-                        if (!resolved) {
-                            resolved = true;
-                            const ok = await fetchByIP();
-                            if (!ok) await updateWeatherUI(defaultLat, defaultLon, defaultName);
+                        let displayName2 = data2.cityName || data2.regionName || "Việt Nam";
+                        if (data2.regionName && data2.cityName && !data2.cityName.includes(data2.regionName)) {
+                            displayName2 = `${data2.cityName}, ${data2.regionName}`;
                         }
-                    },
-                    { timeout: 2500, maximumAge: 60000 }
-                );
-
-                // Nếu sau 2.5 giây GPS chưa trả lời thì tự động tải theo IP ngay
-                setTimeout(async () => {
-                    if (!resolved) {
-                        resolved = true;
-                        const ok = await fetchByIP();
-                        if (!ok) await updateWeatherUI(defaultLat, defaultLon, defaultName);
+                        await updateWeatherUI(data2.latitude, data2.longitude, displayName2);
+                        return;
                     }
-                }, 2500);
-            } else {
-                const ok = await fetchByIP();
-                if (!ok) await updateWeatherUI(defaultLat, defaultLon, defaultName);
+                } catch (err2) {}
+            }
+
+            // Nguồn 3: Fallback địa chỉ mặc định khi hoàn toàn mất mạng ngoại tuyến
+            if (!resolved) {
+                await updateWeatherUI(defaultLat, defaultLon, defaultName);
             }
         }
 
