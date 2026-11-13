@@ -601,6 +601,31 @@
             color: #78350f;
         }
 
+        .btn-add-col {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #06b6d4;
+            background: rgba(6, 182, 212, 0.2);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-add-col:hover {
+            background: #06b6d4;
+            color: #083344;
+        }
+
+        .th-removable {
+            cursor: pointer;
+            user-select: none;
+        }
+
         .card-header-actions {
             display: flex;
             align-items: center;
@@ -894,10 +919,18 @@
             'samsung-sub': 'Màn LCD (Rẻ)',
             'oppo-realme': 'OPPO - REALME',
             'vivo-vsmart': 'VIVO - VSMART',
-            'xiaomi-poco': 'XIAOMI - POCO'
+            'xiaomi-poco': 'MI'
         };
 
         let BRAND_TITLES = {};
+        let CUSTOM_COLUMNS = {
+            'manIphone': [],
+            'pinIphone': [],
+            'samsung': [],
+            'oppo': [],
+            'vivo': [],
+            'xiaomi': []
+        };
 
         function loadAppData() {
             try {
@@ -911,6 +944,22 @@
                     VIVO_VSMART_LIST = parsed.vivo || JSON.parse(JSON.stringify(DEFAULT_VIVO_VSMART_DATA));
                     XIAOMI_POCO_LIST = parsed.xiaomi || JSON.parse(JSON.stringify(DEFAULT_XIAOMI_POCO_DATA));
                     BRAND_TITLES = Object.assign({}, DEFAULT_BRAND_TITLES, parsed.brandTitles || {});
+                    if (parsed.customColumns) {
+                        CUSTOM_COLUMNS = Object.assign({
+                            manIphone: [],
+                            pinIphone: [],
+                            samsung: [],
+                            oppo: [],
+                            vivo: [],
+                            xiaomi: []
+                        }, parsed.customColumns);
+                    }
+                    // Đồng bộ nhãn tabs
+                    TABS_CONFIG.forEach(tab => {
+                        if (BRAND_TITLES[tab.id]) {
+                            tab.label = BRAND_TITLES[tab.id];
+                        }
+                    });
                     return;
                 }
             } catch (e) {
@@ -935,6 +984,7 @@
                     vivo: VIVO_VSMART_LIST,
                     xiaomi: XIAOMI_POCO_LIST,
                     brandTitles: BRAND_TITLES,
+                    customColumns: CUSTOM_COLUMNS,
                     updatedAt: new Date().toISOString()
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -943,21 +993,89 @@
             }
         }
 
+        // --- CƠ CHẾ NHẤN GIỮ (LONG-PRESS) ĐỂ SỬA TÊN TAB & HÃNG ---
+        let longPressTimer = null;
+        let isLongPressTriggered = false;
+
+        function startLongPress(e, type, id) {
+            // Cho phép nhấn giữ sửa tên cả ở chế độ thường lẫn chế độ sửa
+            isLongPressTriggered = false;
+            if (longPressTimer) clearTimeout(longPressTimer);
+            longPressTimer = setTimeout(() => {
+                isLongPressTriggered = true;
+                if (navigator.vibrate) navigator.vibrate(50);
+                triggerRename(type, id);
+            }, 600);
+        }
+
+        function cancelLongPress() {
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+        }
+
+        function triggerRename(type, id) {
+            if (type === 'tab' || type === 'brand') {
+                const currentName = BRAND_TITLES[id] || (TABS_CONFIG.find(t => t.id === id) || {}).label || '';
+                const newName = prompt(`Nhập tên mới cho mục này:\n(Đang sửa: ${currentName})`, currentName);
+                if (newName !== null && newName.trim() !== '' && newName !== currentName) {
+                    const cleanName = newName.trim();
+                    BRAND_TITLES[id] = cleanName;
+                    const matchedTab = TABS_CONFIG.find(t => t.id === id);
+                    if (matchedTab) {
+                        matchedTab.label = cleanName;
+                    }
+                    saveAppData();
+                    renderTabs();
+                    renderTables();
+                    showToast(`Đã đổi tên thành: ${cleanName}`);
+                }
+            }
+        }
+
+        function handleTabClick(tabId) {
+            if (isLongPressTriggered) {
+                isLongPressTriggered = false;
+                return;
+            }
+            switchTab(tabId);
+        }
+
         function handleEditBrandTitle(titleKey) {
             if (!isEditingMode) return;
-            const currentTitle = BRAND_TITLES[titleKey] || '';
-            const newTitle = prompt(`Nhập Tên Hãng mới cho mục này:`, currentTitle);
-            if (newTitle !== null && newTitle.trim() !== '' && newTitle !== currentTitle) {
-                BRAND_TITLES[titleKey] = newTitle.trim();
-                // Cập nhật tab tương ứng nếu có
-                const matchedTab = TABS_CONFIG.find(t => t.id === titleKey);
-                if (matchedTab) {
-                    matchedTab.label = newTitle.trim();
-                }
+            triggerRename('brand', titleKey);
+        }
+
+        // --- THÊM CỘT MỚI & SỬA / XÓA CỘT ---
+        function addNewColumn(datasetKey) {
+            const colName = prompt("Nhập tên cột mới muốn thêm:\n(Ví dụ: Linh kiện, OLED, Oled GX, BH 12T...)", "");
+            if (!colName || !colName.trim()) return;
+
+            const trimmedColName = colName.trim();
+            const colKey = 'col_' + Date.now();
+
+            if (!CUSTOM_COLUMNS[datasetKey]) {
+                CUSTOM_COLUMNS[datasetKey] = [];
+            }
+            CUSTOM_COLUMNS[datasetKey].push({
+                key: colKey,
+                label: trimmedColName
+            });
+
+            saveAppData();
+            renderTables();
+            showToast(`Đã thêm cột mới: ${trimmedColName}`);
+        }
+
+        function removeColumn(datasetKey, colKey, colLabel) {
+            if (!isEditingMode) return;
+            const confirmDelete = confirm(`Bạn có muốn xóa cột [${colLabel}] không?`);
+            if (confirmDelete && CUSTOM_COLUMNS[datasetKey]) {
+                CUSTOM_COLUMNS[datasetKey] = CUSTOM_COLUMNS[datasetKey].filter(c => c.key !== colKey);
                 saveAppData();
-                renderTabs();
                 renderTables();
-                showToast(`Đã đổi tên hãng thành: ${newTitle.trim()}`);
+                showToast(`Đã xóa cột: ${colLabel}`);
             }
         }
 
@@ -1226,7 +1344,11 @@
                 return `
                     <button
                         class="tab-btn ${isActive ? 'active' : ''} ${hasMatchClass}"
-                        onclick="switchTab('${tab.id}')"
+                        onclick="handleTabClick('${tab.id}')"
+                        onpointerdown="startLongPress(event, 'tab', '${tab.id}')"
+                        onpointerup="cancelLongPress()"
+                        onpointerleave="cancelLongPress()"
+                        title="Bấm để chuyển tab, Nhấn giữ để sửa tên"
                     >
                         <span>${tab.label}</span>
                         ${countHtml}
@@ -1291,18 +1413,23 @@
         function renderManIphoneTable(rows) {
             if (rows.length === 0) return '';
             const addBtnHtml = isEditingMode
-                ? `<button class="btn-add-row" onclick="addNewRow('manIphone')">+ Thêm dòng</button>`
+                ? `<button class="btn-add-row" onclick="addNewRow('manIphone')">+ Thêm dòng</button>
+                   <button class="btn-add-col" onclick="addNewColumn('manIphone')">+ Thêm cột</button>`
                 : '';
             const brandTitle = BRAND_TITLES['man-iphone'] || 'Màn iPhone';
             const brandAttr = isEditingMode ? `onclick="handleEditBrandTitle('man-iphone')"` : '';
             const brandClass = isEditingMode ? 'editable-brand-title' : '';
-            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : '';
+            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : 'title="Nhấn giữ để sửa tên hãng"';
+            const customCols = CUSTOM_COLUMNS['manIphone'] || [];
 
             return `
                 <section class="table-card">
                     <div class="card-header">
                         <div class="card-header-title">
-                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}>${brandTitle}</h2>
+                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}
+                                onpointerdown="startLongPress(event, 'brand', 'man-iphone')"
+                                onpointerup="cancelLongPress()"
+                                onpointerleave="cancelLongPress()">${brandTitle}</h2>
                         </div>
                         <div class="card-header-actions">
                             ${addBtnHtml}
@@ -1317,6 +1444,11 @@
                                     <th style="width:62px">Zin</th>
                                     <th style="width:54px">Lô</th>
                                     <th style="width:58px">GX</th>
+                                    ${customCols.map(col => `
+                                        <th style="min-width:58px;" class="th-removable" title="${isEditingMode ? 'Bấm để xóa cột này' : ''}" ${isEditingMode ? `onclick="removeColumn('manIphone', '${col.key}', '${col.label}')"` : ''}>
+                                            ${col.label}${isEditingMode ? ' ✕' : ''}
+                                        </th>
+                                    `).join('')}
                                 </tr>
                             </thead>
                             <tbody>
@@ -1344,12 +1476,18 @@
                     }
                     const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
                     const safeModel = row.model.replace(/'/g, "\\'");
+                    const customCellsHtml = customCols.map(col => {
+                        const val = row[col.key] || '-';
+                        return renderPriceCell(`${brandTitle} ${row.model} ${col.label}`, val, 'p-blue', 'manIphone', actualIdx, col.key);
+                    }).join('');
+
                     return `
                                         <tr class="${rowCls}">
                                             <td class="text-model-dark model-cell" onclick="handleModelClick(this, 'manIphone', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
                                             ${zinCellHtml}
                                             ${renderPriceCell(`${brandTitle} ${row.model} Lô`, row.lo, 'p-blue', 'manIphone', actualIdx, 'lo')}
                                             ${renderPriceCell(`${brandTitle} ${row.model} GX`, row.gx, 'p-purple', 'manIphone', actualIdx, 'gx')}
+                                            ${customCellsHtml}
                                         </tr>
                                     `;
                 }).join('')}
@@ -1363,18 +1501,23 @@
         function renderPinIphoneTable(rows) {
             if (rows.length === 0) return '';
             const addBtnHtml = isEditingMode
-                ? `<button class="btn-add-row" onclick="addNewRow('pinIphone')">+ Thêm dòng</button>`
+                ? `<button class="btn-add-row" onclick="addNewRow('pinIphone')">+ Thêm dòng</button>
+                   <button class="btn-add-col" onclick="addNewColumn('pinIphone')">+ Thêm cột</button>`
                 : '';
             const brandTitle = BRAND_TITLES['pin-iphone'] || 'Pin iPhone';
             const brandAttr = isEditingMode ? `onclick="handleEditBrandTitle('pin-iphone')"` : '';
             const brandClass = isEditingMode ? 'editable-brand-title' : '';
-            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : '';
+            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : 'title="Nhấn giữ để sửa tên hãng"';
+            const customCols = CUSTOM_COLUMNS['pinIphone'] || [];
 
             return `
                 <section class="table-card">
                     <div class="card-header">
                         <div class="card-header-title">
-                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}>${brandTitle}</h2>
+                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}
+                                onpointerdown="startLongPress(event, 'brand', 'pin-iphone')"
+                                onpointerup="cancelLongPress()"
+                                onpointerleave="cancelLongPress()">${brandTitle}</h2>
                         </div>
                         <div class="card-header-actions">
                             ${addBtnHtml}
@@ -1389,6 +1532,11 @@
                                     <th style="width:56px">RẺ</th>
                                     <th style="width:56px">DLC</th>
                                     <th style="width:62px">CD,DLC</th>
+                                    ${customCols.map(col => `
+                                        <th style="min-width:58px;" class="th-removable" title="${isEditingMode ? 'Bấm để xóa cột này' : ''}" ${isEditingMode ? `onclick="removeColumn('pinIphone', '${col.key}', '${col.label}')"` : ''}>
+                                            ${col.label}${isEditingMode ? ' ✕' : ''}
+                                        </th>
+                                    `).join('')}
                                 </tr>
                             </thead>
                             <tbody>
@@ -1398,12 +1546,18 @@
                     const rowCls = getRowClass(row.highlight, actualIdx);
                     const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
                     const safeModel = row.model.replace(/'/g, "\\'");
+                    const customCellsHtml = customCols.map(col => {
+                        const val = row[col.key] || '-';
+                        return renderPriceCell(`${brandTitle} ${row.model} ${col.label}`, val, 'p-blue', 'pinIphone', actualIdx, col.key);
+                    }).join('');
+
                     return `
                                         <tr class="${rowCls}">
                                             <td class="text-model-dark model-cell" onclick="handleModelClick(this, 'pinIphone', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
                                             ${renderPriceCell(`${brandTitle} ${row.model} Rẻ`, row.re, 'p-red', 'pinIphone', actualIdx, 're')}
                                             ${renderPriceCell(`${brandTitle} ${row.model} DLC`, row.dlc, 'p-blue', 'pinIphone', actualIdx, 'dlc')}
                                             ${renderPriceCell(`${brandTitle} ${row.model} CD,DLC`, row.cddlc, 'p-purple', 'pinIphone', actualIdx, 'cddlc')}
+                                            ${customCellsHtml}
                                         </tr>
                                     `;
                 }).join('')}
@@ -1423,19 +1577,24 @@
             else if (datasetKey === 'xiaomi') targetList = XIAOMI_POCO_LIST;
 
             const addBtnHtml = isEditingMode
-                ? `<button class="btn-add-row" onclick="addNewRow('${datasetKey}')">+ Thêm dòng</button>`
+                ? `<button class="btn-add-row" onclick="addNewRow('${datasetKey}')">+ Thêm dòng</button>
+                   <button class="btn-add-col" onclick="addNewColumn('${datasetKey}')">+ Thêm cột</button>`
                 : '';
 
             const brandTitle = BRAND_TITLES[titleKey] || defaultTitle;
             const brandAttr = isEditingMode ? `onclick="handleEditBrandTitle('${titleKey}')"` : '';
             const brandClass = isEditingMode ? 'editable-brand-title' : '';
-            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : '';
+            const brandTooltip = isEditingMode ? 'title="Bấm để đổi tên hãng"' : 'title="Nhấn giữ để sửa tên hãng"';
+            const customCols = CUSTOM_COLUMNS[datasetKey] || [];
 
             return `
                 <section class="table-card">
                     <div class="card-header">
                         <div class="card-header-title">
-                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}>${brandTitle}</h2>
+                            <h2 class="${brandClass}" ${brandAttr} ${brandTooltip}
+                                onpointerdown="startLongPress(event, 'brand', '${titleKey}')"
+                                onpointerup="cancelLongPress()"
+                                onpointerleave="cancelLongPress()">${brandTitle}</h2>
                             ${subtitle ? `<span style="font-size:11px;opacity:0.9;">(${subtitle})</span>` : ''}
                         </div>
                         <div class="card-header-actions">
@@ -1449,6 +1608,11 @@
                                 <tr>
                                     <th>Dòng máy</th>
                                     <th style="width:72px">Giá</th>
+                                    ${customCols.map(col => `
+                                        <th style="min-width:65px;" class="th-removable" title="${isEditingMode ? 'Bấm để xóa cột này' : ''}" ${isEditingMode ? `onclick="removeColumn('${datasetKey}', '${col.key}', '${col.label}')"` : ''}>
+                                            ${col.label}${isEditingMode ? ' ✕' : ''}
+                                        </th>
+                                    `).join('')}
                                 </tr>
                             </thead>
                             <tbody>
@@ -1460,6 +1624,11 @@
                     const hasPrice = isValidPrice(row.price);
                     const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
                     const safeModel = row.model.replace(/'/g, "\\'");
+                    const customCellsHtml = customCols.map(col => {
+                        const val = row[col.key] || '-';
+                        return renderPriceCell(`${prefixName} ${row.model} ${col.label}`, val, 'p-blue', datasetKey, actualIdx, col.key);
+                    }).join('');
+
                     return `
                                         <tr class="${rowCls}">
                                             <td class="${modelColor} model-cell" onclick="handleModelClick(this, '${datasetKey}', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
@@ -1467,6 +1636,7 @@
                             ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue', datasetKey, actualIdx, 'price')
                             : `<td><span class="contact-badge">Liên hệ</span></td>`
                         }
+                                            ${customCellsHtml}
                                         </tr>
                                     `;
                 }).join('')}
