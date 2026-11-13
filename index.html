@@ -1856,8 +1856,14 @@
                 const [ltItem] = items.splice(ltIndex, 1);
                 items.unshift(ltItem);
             }
-            // Đảm bảo luôn có thẻ CHECK ICLOUD - MÁY LOCK nếu chưa tồn tại
-            const hasCheckIcloud = items.some(it => (it.title || '').includes("CHECK ICLOUD") || it.url === "#popup-sw-links");
+            // Đảm bảo cập nhật đúng URL và cờ popup cho thẻ CHECK ICLOUD
+            items.forEach(it => {
+                if ((it.title || '').toUpperCase().includes("CHECK ICLOUD")) {
+                    it.url = "#popup-sw-links";
+                    it.isSwNotesPopup = true;
+                }
+            });
+            const hasCheckIcloud = items.some(it => (it.title || '').toUpperCase().includes("CHECK ICLOUD") || it.url === "#popup-sw-links");
             if (!hasCheckIcloud) {
                 items.push({
                     title: "CHECK ICLOUD - MÁY LOCK",
@@ -2596,8 +2602,11 @@
                 card.setAttribute('ontouchstart', `startPressTimer(${index})`);
                 card.setAttribute('ontouchend', `cancelPressTimer()`);
 
+                const safeTitle = (item.title || '').replace(/'/g, "\\'");
+                const safeUrl = (item.url || '').replace(/'/g, "\\'");
+
                 card.innerHTML = `
-                    <div class="card-left" onclick="handleCardAction(event, '${item.url}', ${isToolPopup}, '${escapeHtml(item.title)}')" style="cursor: pointer;">
+                    <div class="card-left" onclick="handleCardAction(event, '${safeUrl}', ${isToolPopup}, '${safeTitle}')" style="cursor: pointer;">
                         <div class="card-icon ${item.color}"><i class="${item.icon}"></i></div>
                         <div class="card-content">
                             <h3>
