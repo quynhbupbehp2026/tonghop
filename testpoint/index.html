@@ -134,57 +134,76 @@
         .catch(() => { manualData = []; });
     }
 
-    // Tự động quét thư mục images/ qua GitHub API
+    // Tự động quét danh sách ảnh: Ưu tiên tải images_list.json nội bộ, nếu không có mới fallback qua GitHub
     function fetchAutoData() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(GH_LIST_CACHE_KEY) || 'null');
-        if (cached && (Date.now() - cached.t) < GH_LIST_CACHE_TTL) {
-          autoData = cached.items;
-          return Promise.resolve();
-        }
-      } catch(e) {}
-
-      const cfg = { owner: 'quynhbupbehp2026', repo: 'testpoint', branch: 'main' };
-      try {
-        const over = JSON.parse(localStorage.getItem('gh_repo_cfg') || 'null');
-        if (over && over.owner) Object.assign(cfg, over);
-      } catch(e) {}
-
-      const IMG_EXTS = ['png','jpg','jpeg','webp','gif','bmp','svg','ico'];
-      const items = [];
-
-      function scanDir(dirPath) {
-        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${dirPath}?ref=${cfg.branch}`;
-        return fetch(url).then(res => res.json()).then(list => {
-          if (!Array.isArray(list)) return;
-          const subDirs = [];
-          list.forEach(f => {
-            if (f.type === 'dir') {
-              subDirs.push(f);
-              return;
-            }
-            const m = f.name.match(/^(.*)\.([a-zA-Z0-9]+)$/);
-            if (!m) return;
-            const ext = m[2].toLowerCase();
-            if (!IMG_EXTS.includes(ext)) return;
-            const display = decodeURIComponent(m[1]).trim();
-            if (!display || display.toLowerCase() === 'filename') return;
-            items.push({
-              id: 'auto_' + display.replace(/\s+/g, '_'),
-              title: display,
-              keyword: normalizeText(display) + ' ' + normalizeText(display).replace(/\s+/g, ''),
-              image: dirPath + '/' + f.name,
-              folder: dirPath.replace('images/', '').replace('images', '')
+      // 1. Thử lấy danh sách ảnh tĩnh nội bộ từ images_list.json (nhanh 100%, không bị giới hạn GitHub API)
+      return fetch('images_list.json?v=' + Date.now())
+        .then(res => res.json())
+        .then(list => {
+          if (Array.isArray(list) && list.length > 0) {
+            autoData = list.map(filePath => {
+              const filename = filePath.split('/').pop();
+              const m = filename.match(/^(.*)\.([a-zA-Z0-9]+)$/);
+              const display = m ? decodeURIComponent(m[1]).trim() : filename;
+              return {
+                id: 'auto_' + display.replace(/\s+/g, '_'),
+                title: display,
+                keyword: normalizeText(display) + ' ' + normalizeText(display).replace(/\s+/g, ''),
+                image: filePath,
+                folder: filePath.split('/')[1] || ''
+              };
             });
-          });
-          return Promise.all(subDirs.map(d => scanDir(dirPath + '/' + d.name)));
-        }).catch(() => {});
-      }
+            return;
+          }
+          throw new Error('Fallback GitHub API');
+        })
+        .catch(() => {
+          // Fallback quét qua GitHub API nếu không thấy file json
+          try {
+            const cached = JSON.parse(localStorage.getItem(GH_LIST_CACHE_KEY) || 'null');
+            if (cached && (Date.now() - cached.t) < GH_LIST_CACHE_TTL) {
+              autoData = cached.items;
+              return Promise.resolve();
+            }
+          } catch(e) {}
 
-      return scanDir('images').then(() => {
-        autoData = items;
-        localStorage.setItem(GH_LIST_CACHE_KEY, JSON.stringify({ t: Date.now(), items }));
-      });
+          const cfg = { owner: 'quynhbupbehp', repo: 'tonghop', branch: 'main' };
+          const IMG_EXTS = ['png','jpg','jpeg','webp','gif','bmp','svg','ico'];
+          const items = [];
+
+          function scanDir(dirPath) {
+            const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/testpoint/${dirPath}?ref=${cfg.branch}`;
+            return fetch(url).then(res => res.json()).then(list => {
+              if (!Array.isArray(list)) return;
+              const subDirs = [];
+              list.forEach(f => {
+                if (f.type === 'dir') {
+                  subDirs.push(f);
+                  return;
+                }
+                const m = f.name.match(/^(.*)\.([a-zA-Z0-9]+)$/);
+                if (!m) return;
+                const ext = m[2].toLowerCase();
+                if (!IMG_EXTS.includes(ext)) return;
+                const display = decodeURIComponent(m[1]).trim();
+                if (!display || display.toLowerCase() === 'filename') return;
+                items.push({
+                  id: 'auto_' + display.replace(/\s+/g, '_'),
+                  title: display,
+                  keyword: normalizeText(display) + ' ' + normalizeText(display).replace(/\s+/g, ''),
+                  image: dirPath + '/' + f.name,
+                  folder: dirPath.replace('images/', '').replace('images', '')
+                });
+              });
+              return Promise.all(subDirs.map(d => scanDir(dirPath + '/' + d.name)));
+            }).catch(() => {});
+          }
+
+          return scanDir('images').then(() => {
+            autoData = items;
+            localStorage.setItem(GH_LIST_CACHE_KEY, JSON.stringify({ t: Date.now(), items }));
+          });
+        });
     }
 
     function refreshTestpoints() {
