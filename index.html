@@ -1481,6 +1481,60 @@
         </div>
     </div>
 
+    <!-- POPUP MODAL: LINK ROM HÃNG (Y CHANG CHECK ICLOUD) -->
+    <div id="romHangModal" class="sw-link-modal-overlay">
+        <div class="sw-link-modal-box">
+            <!-- Thanh tiêu đề & Công cụ chuẩn theo ảnh -->
+            <div class="sw-link-header">
+                <div class="sw-link-header-title">
+                    <span class="sw-link-badge-pink">LINK ROM HÃNG</span>
+                </div>
+                <div class="sw-link-header-search">
+                    <input type="text" id="romHangSearchInput" class="sw-link-search-input" placeholder="🔍 Tìm tiêu đề, link rom..." oninput="renderRomHangList()">
+                </div>
+                <div class="sw-link-header-actions">
+                    <button type="button" class="sw-link-btn-add" onclick="toggleRomHangForm()">
+                        <i class="fa-solid fa-plus"></i> <span>Thêm</span>
+                    </button>
+                    <button type="button" onclick="closeRomHangModal()" class="sw-link-btn-close" title="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FORM THÊM / SỬA ROM HÃNG (CHỈ ADMIN MỚI MỞ ĐƯỢC) -->
+            <form id="romHangForm" onsubmit="handleSaveRomHangSubmit(event)" style="display: none; background: #0c121e; border: 1px solid #1f2a3e; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+                <input type="hidden" id="romHangEditId" value="">
+                <div style="font-weight: 800; font-size: 0.9rem; color: #10b981; margin-bottom: 8px;" id="romHangFormTitle">
+                    ➕ THÊM LINK ROM HÃNG MỚI
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label style="font-size: 0.76rem; font-weight: 800; color: #10b981; display: block; margin-bottom: 4px;">TIÊU ĐỀ</label>
+                        <input type="text" id="romHangTitleInput" placeholder="VD: SamFW - Rom Samsung..." required style="width: 100%; background: #080d16; border: 1px solid #1f293d; border-radius: 6px; padding: 8px 12px; color: #a3e635; font-weight: 800; font-size: 0.92rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">LINK WEB / TẢI VỀ</label>
+                        <input type="text" id="romHangContentInput" placeholder="VD: https://samfw.com/..." required style="width: 100%; background: #080d16; border: 1px solid #1f293d; border-radius: 6px; padding: 8px 12px; color: #ffffff; font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="submit" id="btnSaveRomHang" style="background: #059669; border: none; color: #fff; font-weight: 900; padding: 8px 16px; border-radius: 6px; cursor: pointer; white-space: nowrap; height: 38px; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="fa-solid fa-floppy-disk"></i> LƯU
+                        </button>
+                        <button type="button" onclick="cancelRomHangForm()" style="background: #334155; border: none; color: #fff; font-weight: 800; padding: 8px 14px; border-radius: 6px; cursor: pointer; height: 38px;">
+                            HỦY
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- LƯỚI DANH SÁCH ROM HÃNG (2 CỘT) -->
+            <div class="sw-link-grid" id="romHangList">
+                <!-- Nội dung được sinh động từ JS -->
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: THÊM / SỬA DANH MỤC (TAB) -->
     <div id="tabModal" class="modal-overlay" style="z-index: 1003;">
         <div class="modal-box">
@@ -1853,11 +1907,15 @@
                 const [ltItem] = items.splice(ltIndex, 1);
                 items.unshift(ltItem);
             }
-            // Đảm bảo cập nhật đúng URL và cờ popup cho thẻ CHECK ICLOUD
+            // Đảm bảo cập nhật đúng URL và cờ popup cho thẻ CHECK ICLOUD và LINK ROM HÃNG
             items.forEach(it => {
                 if ((it.title || '').toUpperCase().includes("CHECK ICLOUD")) {
                     it.url = "#popup-sw-links";
                     it.isSwNotesPopup = true;
+                }
+                if ((it.title || '').toUpperCase().includes("ROM HÃNG") || (it.title || '').toUpperCase().includes("ROM HANG")) {
+                    it.url = "#popup-rom-hang";
+                    it.isRomHangPopup = true;
                 }
             });
             const hasCheckIcloud = items.some(it => (it.title || '').toUpperCase().includes("CHECK ICLOUD") || it.url === "#popup-sw-links");
@@ -2257,6 +2315,222 @@
             }).join('');
         }
 
+        /* =========================================================
+           QUẢN LÝ POPUP LINK ROM HÃNG (Y CHANG CHECK ICLOUD)
+           ========================================================= */
+        const DEFAULT_ROM_HANG_LINKS = [
+            { id: 1, title: 'SamFW - Rom Samsung Tốc Độ Cao', content: 'https://samfw.com/' },
+            { id: 2, title: 'MiFirm - Rom Xiaomi / Redmi / POCO', content: 'https://mifirm.net/' },
+            { id: 3, title: 'Xiaomi Firmware Updater', content: 'https://xiaomifirmwareupdater.com/' },
+            { id: 4, title: 'Oppo Stock Rom - Trang Chủ', content: 'https://support.oppo.com/vn/software-update/' },
+            { id: 5, title: 'Realme Stock Rom Update', content: 'https://www.realme.com/vn/support/software-update' },
+            { id: 6, title: 'Vivo Stock Rom Official', content: 'https://www.vivo.com/vn/support/upgradePackage' },
+            { id: 7, title: 'Asus ROG & Zenfone Firmware', content: 'https://www.asus.com/vn/support/download-center/' },
+            { id: 8, title: 'Vsmart Stock Rom Official', content: 'https://drive.google.com/' }
+        ];
+
+        let romHangData = [];
+
+        function loadRomHang() {
+            const saved = localStorage.getItem('kimchi_rom_hang_links');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        romHangData = parsed;
+                    } else {
+                        romHangData = [...DEFAULT_ROM_HANG_LINKS];
+                    }
+                } catch(e) {
+                    romHangData = [...DEFAULT_ROM_HANG_LINKS];
+                }
+            } else {
+                romHangData = [...DEFAULT_ROM_HANG_LINKS];
+            }
+
+            if (db) {
+                db.collection("portal").doc("rom_hang_data").onSnapshot(doc => {
+                    if (doc.exists && doc.data().items && Array.isArray(doc.data().items)) {
+                        romHangData = doc.data().items;
+                        localStorage.setItem('kimchi_rom_hang_links', JSON.stringify(romHangData));
+                        if (document.getElementById('romHangModal') && document.getElementById('romHangModal').classList.contains('active')) {
+                            renderRomHangList();
+                        }
+                    }
+                });
+            }
+        }
+        loadRomHang();
+
+        function syncRomHang() {
+            localStorage.setItem('kimchi_rom_hang_links', JSON.stringify(romHangData));
+            if (db && isUserAdmin) {
+                db.collection("portal").doc("rom_hang_data").set({
+                    items: romHangData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(err => console.warn(err));
+            }
+        }
+
+        function openRomHangModal() {
+            const modal = document.getElementById('romHangModal');
+            if (!modal) return;
+            const searchInput = document.getElementById('romHangSearchInput');
+            if (searchInput) searchInput.value = '';
+            cancelRomHangForm();
+            renderRomHangList();
+            modal.classList.add('active');
+        }
+
+        function closeRomHangModal() {
+            const modal = document.getElementById('romHangModal');
+            if (modal) modal.classList.remove('active');
+            cancelRomHangForm();
+        }
+
+        function toggleRomHangForm() {
+            if (!isUserAdmin) {
+                alert("Vui lòng đăng nhập quyền Quản trị viên để thêm/sửa link rom!");
+                return;
+            }
+            const form = document.getElementById('romHangForm');
+            if (form.style.display === 'none' || !form.style.display) {
+                document.getElementById('romHangEditId').value = '';
+                document.getElementById('romHangFormTitle').innerHTML = '➕ THÊM LINK ROM HÃNG MỚI';
+                document.getElementById('romHangTitleInput').value = '';
+                document.getElementById('romHangContentInput').value = '';
+                form.style.display = 'block';
+                document.getElementById('romHangTitleInput').focus();
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
+        function cancelRomHangForm() {
+            const form = document.getElementById('romHangForm');
+            if (form) form.style.display = 'none';
+            const editId = document.getElementById('romHangEditId');
+            if (editId) editId.value = '';
+        }
+
+        function handleSaveRomHangSubmit(event) {
+            if (event) event.preventDefault();
+            if (!isUserAdmin) {
+                alert("Chỉ quản trị viên mới có quyền lưu!");
+                return;
+            }
+            const editId = document.getElementById('romHangEditId').value;
+            const title = document.getElementById('romHangTitleInput').value.trim();
+            const content = document.getElementById('romHangContentInput').value.trim();
+
+            if (!title || !content) {
+                alert("Vui lòng nhập đầy đủ tiêu đề và link rom!");
+                return;
+            }
+
+            if (editId) {
+                const target = romHangData.find(item => String(item.id) === String(editId));
+                if (target) {
+                    target.title = title;
+                    target.content = content;
+                }
+                showToast("Đã cập nhật link rom hãng!");
+            } else {
+                const newLink = {
+                    id: Date.now(),
+                    title: title,
+                    content: content
+                };
+                romHangData.unshift(newLink);
+                showToast("Đã thêm link rom hãng mới!");
+            }
+
+            syncRomHang();
+            cancelRomHangForm();
+            renderRomHangList();
+        }
+
+        function editRomHang(id) {
+            if (!isUserAdmin) return;
+            const target = romHangData.find(item => String(item.id) === String(id));
+            if (!target) return;
+            document.getElementById('romHangEditId').value = target.id;
+            document.getElementById('romHangFormTitle').innerHTML = `✏️ CHỈNH SỬA: ${escapeHtml(target.title)}`;
+            document.getElementById('romHangTitleInput').value = target.title;
+            document.getElementById('romHangContentInput').value = target.content;
+            const form = document.getElementById('romHangForm');
+            form.style.display = 'block';
+            document.getElementById('romHangTitleInput').focus();
+        }
+
+        function deleteRomHang(id, event) {
+            if (event) event.stopPropagation();
+            if (!isUserAdmin) return;
+            const target = romHangData.find(item => String(item.id) === String(id));
+            if (!target) return;
+            if (!confirm(`Bạn có chắc muốn xóa liên kết "${target.title}" không?`)) return;
+
+            romHangData = romHangData.filter(item => String(item.id) !== String(id));
+            syncRomHang();
+            renderRomHangList();
+            showToast(`Đã xóa liên kết "${target.title}"!`);
+        }
+
+        function copySingleRomHang(id) {
+            const target = romHangData.find(item => String(item.id) === String(id));
+            if (!target || !target.content) return;
+            copyToClipboard(target.content, "Đã sao chép link rom!");
+        }
+
+        function renderRomHangList() {
+            const container = document.getElementById('romHangList');
+            if (!container) return;
+
+            const searchInput = document.getElementById('romHangSearchInput');
+            const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            let list = romHangData;
+            if (keyword) {
+                list = list.filter(item => {
+                    const t = (item.title || '').toLowerCase();
+                    const c = (item.content || '').toLowerCase();
+                    return t.includes(keyword) || c.includes(keyword);
+                });
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #64748b; font-weight: 700; font-size: 0.95rem;">
+                        ${keyword ? 'Không tìm thấy liên kết phù hợp với từ khóa.' : 'Chưa có liên kết rom nào.'}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const title = item.title || 'Không có tiêu đề';
+                const url = item.content || '';
+                return `
+                    <div class="sw-link-card">
+                        <div class="sw-link-title" onclick="openSwUrl('${escapeHtml(url)}')" title="${escapeHtml(title)} - Bấm để mở liên kết">
+                            ${escapeHtml(title)}
+                        </div>
+                        <div class="sw-link-actions">
+                            <button type="button" class="sw-link-icon-btn copy-btn" onclick="copySingleRomHang('${item.id}')" title="Sao chép link web">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button type="button" class="sw-link-icon-btn sw-btn-edit" onclick="editRomHang('${item.id}')" title="Sửa link rom">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="sw-link-icon-btn sw-btn-del" onclick="deleteRomHang('${item.id}', event)" title="Xóa liên kết">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function switchToolTab(tabId) {
             currentToolTab = tabId;
             renderToolTabs();
@@ -2563,6 +2837,10 @@
                 openSwNotesModal();
                 return false;
             }
+            if (url === "#popup-rom-hang" || (title && title.toUpperCase().includes("ROM HÃNG")) || (title && title.toUpperCase().includes("ROM HANG"))) {
+                openRomHangModal();
+                return false;
+            }
             // Mục ULTRA & ID APPLE hoặc Gemini mở bằng tab mới
             const isAppleGemini = (title && title.toUpperCase().includes("ULTRA & ID APPLE")) || 
                                   (url && url.includes("gemini.google.com"));
@@ -2614,7 +2892,7 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        ${!isToolPopup && item.url !== "#popup-tools" && item.url !== "#popup-sw-links" ? `
+                        ${!isToolPopup && item.url !== "#popup-tools" && item.url !== "#popup-sw-links" && item.url !== "#popup-rom-hang" ? `
                         <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
                             <i class="fa-regular fa-copy"></i>
                         </button>
