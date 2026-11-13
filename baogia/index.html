@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bảng Báo Giá Nhanh - Màn Hình & Pin Điện Thoại</title>
     <style>
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -25,7 +28,8 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        button, input {
+        button,
+        input {
             font-family: inherit;
         }
 
@@ -207,10 +211,11 @@
         }
 
         .table-card {
-            background: #ffffff;
-            border: 1px solid #94a3b8;
+            background: #000000;
+            border: 1px solid #3f3f46;
             border-radius: 6px;
             overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
         }
 
         .card-header {
@@ -220,6 +225,7 @@
             align-items: center;
             justify-content: space-between;
             background: var(--primary-purple);
+            border-bottom: 1px solid #27272a;
         }
 
         .card-header-title {
@@ -251,17 +257,21 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
+            background: #000000;
         }
 
         .price-table th {
-            padding: 4px 6px;
+            padding: 5px 6px;
             font-size: 12px;
-            font-weight: 800;
-            border-bottom: 1px solid #94a3b8;
-            border-right: 1px solid #cbd5e1;
+            font-weight: 900;
+            background: #18181b;
+            color: #facc15;
+            border-bottom: 1px solid #3f3f46;
+            border-right: 1px solid #27272a;
             text-align: center;
             line-height: 1.2;
             overflow: hidden;
+            text-transform: uppercase;
         }
 
         .price-table th:first-child {
@@ -276,9 +286,10 @@
         .price-table td {
             padding: 3px 6px;
             font-size: 13px;
-            height: 25px;
-            border-bottom: 1px solid #cbd5e1;
-            border-right: 1px solid #cbd5e1;
+            height: 27px;
+            background: #000000;
+            border-bottom: 1px solid #27272a;
+            border-right: 1px solid #27272a;
             text-align: center;
             vertical-align: middle;
             line-height: 1.2;
@@ -290,7 +301,7 @@
         .price-table td:first-child {
             text-align: left;
             padding-left: 8px;
-            font-weight: 700;
+            font-weight: 800;
             white-space: normal;
             word-break: break-word;
         }
@@ -303,23 +314,38 @@
             border-bottom: none;
         }
 
-        .row-even { background: #f8fafc; }
-        .row-odd { background: #ffffff; }
-        .row-green { background: #dcfce7; }
-        .row-purple { background: #f3e8ff; }
-        .row-blue { background: #dbeafe; }
-        .row-yellow { background: #fef9c3; }
-        .row-orange { background: #ffedd5; }
-        .row-red { background: #fee2e2; }
+        /* DÒNG 1 (LẺ): CHỮ VÀNG ĐẬM TOÀN BỘ Ô */
+        .price-table tr.row-odd td,
+        .price-table tr.row-odd .price-text,
+        .price-table tr.row-odd .multi-price-item,
+        .price-table tr.row-odd .text-model-dark,
+        .price-table tr.row-odd .text-model-red,
+        .price-table tr.row-odd .text-model-blue,
+        .price-table tr.row-odd .p-red,
+        .price-table tr.row-odd .p-blue,
+        .price-table tr.row-odd .p-purple {
+            color: #facc15 !important;
+            font-weight: 800 !important;
+        }
 
-        .text-model-red { color: #b91c1c; }
-        .text-model-blue { color: #1d4ed8; }
-        .text-model-dark { color: #0f172a; }
+        /* DÒNG 2 (CHẴN): CHỮ TRẮNG ĐẬM TOÀN BỘ Ô */
+        .price-table tr.row-even td,
+        .price-table tr.row-even .price-text,
+        .price-table tr.row-even .multi-price-item,
+        .price-table tr.row-even .text-model-dark,
+        .price-table tr.row-even .text-model-red,
+        .price-table tr.row-even .text-model-blue,
+        .price-table tr.row-even .p-red,
+        .price-table tr.row-even .p-blue,
+        .price-table tr.row-even .p-purple {
+            color: #ffffff !important;
+            font-weight: 800 !important;
+        }
 
         .model-cell {
             cursor: pointer;
             user-select: none;
-            transition: background-color 0.15s ease;
+            transition: all 0.15s ease;
         }
 
         .model-cell:hover {
@@ -327,23 +353,26 @@
             text-decoration: underline;
         }
 
-        /* Khi hàng được chọn (tô màu xanh lá toàn bộ hàng ngang) */
+        /* KHI HÀNG ĐƯỢC CHỌN (TÔ MÀU XANH LÁ NEON NỔI BẬT RỰC RỠ TRÊN NỀN ĐEN) */
         .price-table tr.row-selected,
         .price-table tr.row-selected td {
-            background-color: #86efac !important; /* Xanh lá tươi đẹp mắt */
-            color: #064e3b !important;
+            background-color: #052e16 !important;
+            outline: 1.5px solid #22c55e !important;
+            outline-offset: -1.5px;
         }
 
+        .price-table tr.row-selected td,
+        .price-table tr.row-selected .text-model-dark,
         .price-table tr.row-selected .text-model-red,
         .price-table tr.row-selected .text-model-blue,
-        .price-table tr.row-selected .text-model-dark,
         .price-table tr.row-selected .p-red,
         .price-table tr.row-selected .p-blue,
         .price-table tr.row-selected .p-purple,
         .price-table tr.row-selected .price-text,
         .price-table tr.row-selected .multi-price-item {
-            color: #064e3b !important;
+            color: #4ade80 !important;
             font-weight: 900 !important;
+            text-shadow: 0 0 6px rgba(74, 222, 128, 0.4);
         }
 
         .price-cell {
@@ -359,19 +388,6 @@
             line-height: 1.25;
         }
 
-        .p-red { color: #b91c1c; }
-        .p-blue { color: #1d4ed8; }
-        .p-purple { color: #6b21a8; }
-
-        @keyframes cellFlash {
-            0% { background-color: #d8b4fe; }
-            100% { background-color: transparent; }
-        }
-
-        .cell-clicked {
-            animation: cellFlash 0.35s ease-out;
-        }
-
         .multi-price-stack {
             display: flex;
             flex-direction: column;
@@ -379,27 +395,26 @@
 
         .multi-price-item {
             padding: 2px 4px;
-            cursor: pointer;
             font-size: 13px;
             font-weight: 800;
             line-height: 1.2;
             user-select: none;
         }
 
-        .multi-price-item + .multi-price-item {
-            border-top: 1px solid #cbd5e1;
+        .multi-price-item+.multi-price-item {
+            border-top: 1px solid #27272a;
         }
 
         .empty-val {
-            color: #94a3b8;
+            color: #52525b;
             font-weight: 700;
             font-size: 12px;
         }
 
         .contact-badge {
-            color: #64748b;
+            color: #a1a1aa;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         mark {
@@ -499,8 +514,15 @@
         }
 
         @keyframes pulse-edit {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.85; }
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.85;
+            }
         }
 
         .btn-reset-data {
@@ -544,6 +566,7 @@
             align-items: center;
             gap: 6px;
         }
+
         body.is-editing .price-cell,
         body.is-editing .multi-price-item,
         body.is-editing .model-cell,
@@ -585,6 +608,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <header class="app-header">
@@ -592,12 +616,16 @@
             <div class="top-bar">
                 <div class="brand">
                     <div class="brand-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
                     </div>
                     <div class="brand-title">BẢNG BÁO GIÁ NHANH</div>
                 </div>
                 <div class="header-actions">
-                    <button id="btnToggleEdit" class="btn-edit-mode" onclick="toggleEditMode()" title="Bật/Tắt chế độ sửa">
+                    <button id="btnToggleEdit" class="btn-edit-mode" onclick="toggleEditMode()"
+                        title="Bật/Tắt chế độ sửa">
                         <span>✏️</span> <span id="btnEditText">SỬA</span>
                     </button>
                 </div>
@@ -608,15 +636,14 @@
 
             <div class="search-wrap">
                 <span class="search-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
                 </span>
-                <input
-                    type="text"
-                    id="searchInput"
-                    class="search-input"
-                    placeholder="Tìm kiếm..."
-                    oninput="handleSearch()"
-                >
+                <input type="text" id="searchInput" class="search-input" placeholder="Tìm kiếm..."
+                    oninput="handleSearch()">
                 <button id="clearSearchBtn" class="btn-clear-search hidden" onclick="clearSearch()">✕ Xóa</button>
             </div>
 
@@ -1216,19 +1243,15 @@
         }
 
         function getRowClass(highlight, idx) {
-            if (highlight === 'green') return 'row-green';
-            if (highlight === 'purple') return 'row-purple';
-            if (highlight === 'blue') return 'row-blue';
-            if (highlight === 'yellow') return 'row-yellow';
-            if (highlight === 'orange') return 'row-orange';
-            if (highlight === 'red') return 'row-red';
-            return idx % 2 === 1 ? 'row-even' : 'row-odd';
+            // Hàng 1 (idx=0) là lẻ -> row-odd (chữ VÀNG)
+            // Hàng 2 (idx=1) là chẵn -> row-even (chữ TRẮNG)
+            return idx % 2 === 0 ? 'row-odd' : 'row-even';
         }
 
         function renderManIphoneTable(rows) {
             if (rows.length === 0) return '';
-            const addBtnHtml = isEditingMode 
-                ? `<button class="btn-add-row" onclick="addNewRow('manIphone')">+ Thêm dòng</button>` 
+            const addBtnHtml = isEditingMode
+                ? `<button class="btn-add-row" onclick="addNewRow('manIphone')">+ Thêm dòng</button>`
                 : '';
             const brandTitle = BRAND_TITLES['man-iphone'] || 'Màn iPhone';
             const brandAttr = isEditingMode ? `onclick="handleEditBrandTitle('man-iphone')"` : '';
@@ -1257,30 +1280,30 @@
                         </thead>
                         <tbody>
                             ${rows.map((row) => {
-                                const originalIdx = MAN_IPHONE_LIST.findIndex(r => r.model === row.model);
-                                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
-                                const rowCls = getRowClass(row.highlight, actualIdx);
-                                let zinCellHtml = '';
-                                if (row.multiZin) {
-                                    const safeTitle = `${brandTitle} ${row.model} Zin`.replace(/'/g, "\\'");
-                                    zinCellHtml = `
+                const originalIdx = MAN_IPHONE_LIST.findIndex(r => r.model === row.model);
+                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
+                const rowCls = getRowClass(row.highlight, actualIdx);
+                let zinCellHtml = '';
+                if (row.multiZin) {
+                    const safeTitle = `${brandTitle} ${row.model} Zin`.replace(/'/g, "\\'");
+                    zinCellHtml = `
                                         <td style="padding:0;">
                                             <div class="multi-price-stack">
                                                 ${row.multiZin.map((v, mIdx) => {
-                                                    const safeVal = (v || '').replace(/'/g, "\\'");
-                                                    const clickAttr = isEditingMode ? `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', 'manIphone', ${actualIdx}, 'zin', ${mIdx})"` : '';
-                                                    const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "";
-                                                    return `<div class="multi-price-item p-red" ${clickAttr} title="${titleTooltip}">${v}</div>`;
-                                                }).join('')}
+                        const safeVal = (v || '').replace(/'/g, "\\'");
+                        const clickAttr = isEditingMode ? `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', 'manIphone', ${actualIdx}, 'zin', ${mIdx})"` : '';
+                        const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "";
+                        return `<div class="multi-price-item p-red" ${clickAttr} title="${titleTooltip}">${v}</div>`;
+                    }).join('')}
                                             </div>
                                         </td>
                                     `;
-                                } else {
-                                    zinCellHtml = renderPriceCell(`${brandTitle} ${row.model} Zin`, row.zin, 'p-red', 'manIphone', actualIdx, 'zin');
-                                }
-                                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
-                                const safeModel = row.model.replace(/'/g, "\\'");
-                                return `
+                } else {
+                    zinCellHtml = renderPriceCell(`${brandTitle} ${row.model} Zin`, row.zin, 'p-red', 'manIphone', actualIdx, 'zin');
+                }
+                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
+                const safeModel = row.model.replace(/'/g, "\\'");
+                return `
                                     <tr class="${rowCls}">
                                         <td class="text-model-dark model-cell" onclick="handleModelClick(this, 'manIphone', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${zinCellHtml}
@@ -1288,7 +1311,7 @@
                                         ${renderPriceCell(`${brandTitle} ${row.model} GX`, row.gx, 'p-purple', 'manIphone', actualIdx, 'gx')}
                                     </tr>
                                 `;
-                            }).join('')}
+            }).join('')}
                         </tbody>
                     </table>
                 </section>
@@ -1297,8 +1320,8 @@
 
         function renderPinIphoneTable(rows) {
             if (rows.length === 0) return '';
-            const addBtnHtml = isEditingMode 
-                ? `<button class="btn-add-row" onclick="addNewRow('pinIphone')">+ Thêm dòng</button>` 
+            const addBtnHtml = isEditingMode
+                ? `<button class="btn-add-row" onclick="addNewRow('pinIphone')">+ Thêm dòng</button>`
                 : '';
             const brandTitle = BRAND_TITLES['pin-iphone'] || 'Pin iPhone';
             const brandAttr = isEditingMode ? `onclick="handleEditBrandTitle('pin-iphone')"` : '';
@@ -1327,12 +1350,12 @@
                         </thead>
                         <tbody>
                             ${rows.map((row) => {
-                                const originalIdx = PIN_IPHONE_LIST.findIndex(r => r.model === row.model);
-                                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
-                                const rowCls = getRowClass(row.highlight, actualIdx);
-                                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
-                                const safeModel = row.model.replace(/'/g, "\\'");
-                                return `
+                const originalIdx = PIN_IPHONE_LIST.findIndex(r => r.model === row.model);
+                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
+                const rowCls = getRowClass(row.highlight, actualIdx);
+                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
+                const safeModel = row.model.replace(/'/g, "\\'");
+                return `
                                     <tr class="${rowCls}">
                                         <td class="text-model-dark model-cell" onclick="handleModelClick(this, 'pinIphone', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${renderPriceCell(`${brandTitle} ${row.model} Rẻ`, row.re, 'p-red', 'pinIphone', actualIdx, 're')}
@@ -1340,7 +1363,7 @@
                                         ${renderPriceCell(`${brandTitle} ${row.model} CD,DLC`, row.cddlc, 'p-purple', 'pinIphone', actualIdx, 'cddlc')}
                                     </tr>
                                 `;
-                            }).join('')}
+            }).join('')}
                         </tbody>
                     </table>
                 </section>
@@ -1355,8 +1378,8 @@
             else if (datasetKey === 'vivo') targetList = VIVO_VSMART_LIST;
             else if (datasetKey === 'xiaomi') targetList = XIAOMI_POCO_LIST;
 
-            const addBtnHtml = isEditingMode 
-                ? `<button class="btn-add-row" onclick="addNewRow('${datasetKey}')">+ Thêm dòng</button>` 
+            const addBtnHtml = isEditingMode
+                ? `<button class="btn-add-row" onclick="addNewRow('${datasetKey}')">+ Thêm dòng</button>`
                 : '';
 
             const brandTitle = BRAND_TITLES[titleKey] || defaultTitle;
@@ -1385,23 +1408,23 @@
                         </thead>
                         <tbody>
                             ${rows.map((row, idx) => {
-                                const originalIdx = targetList.findIndex(r => r.model === row.model);
-                                const actualIdx = originalIdx >= 0 ? originalIdx : idx;
-                                const rowCls = idx % 2 === 1 ? 'row-even' : 'row-odd';
-                                const modelColor = idx % 2 === 0 ? 'text-model-red' : 'text-model-blue';
-                                const hasPrice = isValidPrice(row.price);
-                                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
-                                const safeModel = row.model.replace(/'/g, "\\'");
-                                return `
+                const originalIdx = targetList.findIndex(r => r.model === row.model);
+                const actualIdx = originalIdx >= 0 ? originalIdx : idx;
+                const rowCls = idx % 2 === 0 ? 'row-odd' : 'row-even';
+                const modelColor = idx % 2 === 0 ? 'text-model-red' : 'text-model-blue';
+                const hasPrice = isValidPrice(row.price);
+                const modelTooltip = isEditingMode ? "Bấm để sửa tên máy" : "Bấm để chọn dòng";
+                const safeModel = row.model.replace(/'/g, "\\'");
+                return `
                                     <tr class="${rowCls}">
                                         <td class="${modelColor} model-cell" onclick="handleModelClick(this, '${datasetKey}', ${actualIdx}, '${safeModel}')" title="${modelTooltip}">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${hasPrice || isEditingMode
-                                            ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue', datasetKey, actualIdx, 'price')
-                                            : `<td><span class="contact-badge">Liên hệ</span></td>`
-                                        }
+                        ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue', datasetKey, actualIdx, 'price')
+                        : `<td><span class="contact-badge">Liên hệ</span></td>`
+                    }
                                     </tr>
                                 `;
-                            }).join('')}
+            }).join('')}
                         </tbody>
                     </table>
                 </section>
@@ -1482,4 +1505,5 @@
         renderTables();
     </script>
 </body>
+
 </html>
