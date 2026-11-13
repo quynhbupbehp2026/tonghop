@@ -913,6 +913,228 @@
             border-color: #b91c1c;
             transform: scale(1.08);
         }
+
+        /* ===== POPUP LINK WEB (CHECK ICLOUD - MÁY LOCK) ===== */
+        .sw-link-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 10, 20, 0.88);
+            z-index: 10005;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            padding: 16px;
+        }
+        .sw-link-modal-overlay.active {
+            display: flex;
+        }
+        .sw-link-modal-box {
+            max-width: 1200px;
+            width: 96%;
+            background: #090d14;
+            border: 1px solid #1a2232;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            overflow: hidden;
+            padding: 18px 20px;
+            box-sizing: border-box;
+        }
+        .sw-link-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+        .sw-link-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sw-link-badge-pink {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #000000;
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 900;
+            padding: 6px 16px;
+            border-radius: 8px;
+            border: 1.5px solid #334155;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        }
+        .sw-link-header-search {
+            flex: 1;
+            max-width: 480px;
+            display: flex;
+            justify-content: center;
+        }
+        .sw-link-search-input {
+            width: 100%;
+            height: 40px;
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+            padding: 0 14px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+        .sw-link-search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+        }
+        .sw-link-search-input::placeholder {
+            color: #6b7280;
+        }
+        .sw-link-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sw-link-btn-add {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            font-weight: 800;
+            font-size: 0.88rem;
+            padding: 7px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        body.is-admin .sw-link-btn-add {
+            display: inline-flex;
+        }
+        .sw-link-btn-add:hover {
+            background: #10b981;
+            transform: translateY(-1px);
+        }
+        .sw-link-btn-close {
+            background: #ef4444;
+            border: 1px solid #f87171;
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 900;
+            transition: all 0.2s;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+        }
+        .sw-link-btn-close:hover {
+            background: #dc2626;
+            transform: scale(1.08);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.65);
+        }
+        .sw-link-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            overflow-y: auto;
+            padding-right: 4px;
+            max-height: calc(85vh - 120px);
+        }
+        @media (max-width: 900px) {
+            .sw-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 600px) {
+            .sw-link-grid { grid-template-columns: minmax(0, 1fr); }
+            .sw-link-header { flex-wrap: wrap; }
+            .sw-link-header-search { order: 3; max-width: 100%; width: 100%; }
+        }
+        .sw-link-card {
+            background: #0b0f17;
+            border: 1px solid #1a2333;
+            border-radius: 8px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.18s ease;
+            box-sizing: border-box;
+        }
+        .sw-link-card:hover {
+            border-color: #2b3952;
+            background: #0f1522;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+        }
+        .sw-link-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #a3e635;
+            line-height: 1.35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            flex: 1;
+            min-width: 0;
+        }
+        .sw-link-title:hover {
+            color: #bef264;
+            text-shadow: 0 0 8px rgba(163, 230, 53, 0.4);
+        }
+        .sw-link-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .sw-link-icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #121824;
+            border: 1px solid #1e283a;
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            padding: 0;
+            font-size: 13px;
+        }
+        .sw-link-icon-btn:hover {
+            background: #1c2638;
+            color: #38bdf8;
+            border-color: #38bdf8;
+        }
+        .sw-link-icon-btn.sw-btn-edit:hover {
+            color: #34d399;
+            border-color: #34d399;
+        }
+        .sw-link-icon-btn.sw-btn-del:hover {
+            color: #f87171;
+            border-color: #f87171;
+        }
+        /* Mặc định ẩn nút Sửa & Xóa, chỉ hiện khi đăng nhập admin (body.is-admin) */
+        .sw-link-icon-btn.sw-btn-edit,
+        .sw-link-icon-btn.sw-btn-del {
+            display: none;
+        }
+        body.is-admin .sw-link-icon-btn.sw-btn-edit,
+        body.is-admin .sw-link-icon-btn.sw-btn-del {
+            display: inline-flex;
+        }
         .toast {
             position: fixed;
             bottom: 25px;
@@ -1208,6 +1430,60 @@
         </div>
     </div>
 
+    <!-- POPUP MODAL: LINK WEB (CHECK ICLOUD - MÁY LOCK) -->
+    <div id="swNotesModal" class="sw-link-modal-overlay" onclick="if(event.target === this) closeSwNotesModal()">
+        <div class="sw-link-modal-box" onclick="event.stopPropagation()">
+            <!-- Thanh tiêu đề & Công cụ chuẩn theo ảnh -->
+            <div class="sw-link-header">
+                <div class="sw-link-header-title">
+                    <span class="sw-link-badge-pink">LINK WEB</span>
+                </div>
+                <div class="sw-link-header-search">
+                    <input type="text" id="swLinkSearchInput" class="sw-link-search-input" placeholder="🔍 Tìm tiêu đề, link..." oninput="renderSwNotesList()">
+                </div>
+                <div class="sw-link-header-actions">
+                    <button type="button" class="sw-link-btn-add" onclick="toggleSwLinkForm()">
+                        <i class="fa-solid fa-plus"></i> <span>Thêm</span>
+                    </button>
+                    <button type="button" onclick="closeSwNotesModal()" class="sw-link-btn-close" title="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FORM THÊM / SỬA LINK WEB (CHỈ ADMIN MỚI MỞ ĐƯỢC) -->
+            <form id="swLinkForm" onsubmit="handleSaveSwNoteSubmit(event)" style="display: none; background: #0c121e; border: 1px solid #1f2a3e; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+                <input type="hidden" id="swLinkEditId" value="">
+                <div style="font-weight: 800; font-size: 0.9rem; color: #10b981; margin-bottom: 8px;" id="swLinkFormTitle">
+                    ➕ THÊM LIÊN KẾT WEB MỚI
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label style="font-size: 0.76rem; font-weight: 800; color: #10b981; display: block; margin-bottom: 4px;">TIÊU ĐỀ</label>
+                        <input type="text" id="swNoteTitleInput" placeholder="VD: Báo Giá iPhone..." required style="width: 100%; background: #080d16; border: 1px solid #1f293d; border-radius: 6px; padding: 8px 12px; color: #a3e635; font-weight: 800; font-size: 0.92rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.76rem; font-weight: 800; color: #94a3b8; display: block; margin-bottom: 4px;">LINK WEB</label>
+                        <input type="text" id="swNotesContent" placeholder="VD: https://..." required style="width: 100%; background: #080d16; border: 1px solid #1f293d; border-radius: 6px; padding: 8px 12px; color: #ffffff; font-size: 0.9rem; outline: none; box-sizing: border-box;">
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="submit" id="btnSaveSwNote" style="background: #059669; border: none; color: #fff; font-weight: 900; padding: 8px 16px; border-radius: 6px; cursor: pointer; white-space: nowrap; height: 38px; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="fa-solid fa-floppy-disk"></i> LƯU
+                        </button>
+                        <button type="button" onclick="cancelSwNoteForm()" style="background: #334155; border: none; color: #fff; font-weight: 800; padding: 8px 14px; border-radius: 6px; cursor: pointer; height: 38px;">
+                            HỦY
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- LƯỚI DANH SÁCH CÁC LINK WEB (3 CỘT) -->
+            <div class="sw-link-grid" id="swNotesList">
+                <!-- Nội dung được sinh động từ JS -->
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: THÊM / SỬA DANH MỤC (TAB) -->
     <div id="tabModal" class="modal-overlay" style="z-index: 1003;">
         <div class="modal-box">
@@ -1476,6 +1752,14 @@
                 url: "https://gemini.google.com/u/1/app/6fff4ef3dd64743f?hl=vi&pageId=none",
                 icon: "fa-brands fa-apple",
                 color: "icon-indigo"
+            },
+            {
+                title: "CHECK ICLOUD - MÁY LOCK",
+                desc: "Check iCloud , Máy Lock , TK Mi ...",
+                url: "#popup-sw-links",
+                icon: "fa-solid fa-shield-halved",
+                color: "icon-pink",
+                isSwNotesPopup: true
             }
         ];
 
@@ -1523,6 +1807,9 @@
                 document.getElementById('editBtnText').textContent = "Chỉnh sửa";
             }
             renderCards();
+            if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                renderSwNotesList();
+            }
         }
 
         // Khởi tạo Firebase nếu có cấu hình
@@ -1569,6 +1856,18 @@
                 const [ltItem] = items.splice(ltIndex, 1);
                 items.unshift(ltItem);
             }
+            // Đảm bảo luôn có thẻ CHECK ICLOUD - MÁY LOCK nếu chưa tồn tại
+            const hasCheckIcloud = items.some(it => (it.title || '').includes("CHECK ICLOUD") || it.url === "#popup-sw-links");
+            if (!hasCheckIcloud) {
+                items.push({
+                    title: "CHECK ICLOUD - MÁY LOCK",
+                    desc: "Check iCloud , Máy Lock , TK Mi ...",
+                    url: "#popup-sw-links",
+                    icon: "fa-solid fa-shield-halved",
+                    color: "icon-pink",
+                    isSwNotesPopup: true
+                });
+            }
             return items;
         }
 
@@ -1591,6 +1890,9 @@
                     }
                 }
                 renderCards();
+            if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                renderSwNotesList();
+            }
             }, err => {
                 console.warn("Lỗi đọc Firestore, dùng dữ liệu local:", err);
                 loadLocalLinks();
@@ -1609,6 +1911,9 @@
                 linksList = [...DEFAULT_ITEMS];
             }
             renderCards();
+            if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                renderSwNotesList();
+            }
         }
 
         // Đồng bộ dữ liệu (Local & Firestore)
@@ -1718,6 +2023,235 @@
 
         function closeToolModal() {
             document.getElementById('toolModal').classList.remove('active');
+        }
+
+        /* =========================================================
+           QUẢN LÝ POPUP LINK WEB (CHECK ICLOUD - MÁY LOCK)
+           ========================================================= */
+        const DEFAULT_SW_WEB_LINKS = [
+            { id: 1, title: 'Boot Máy Chân Sạc Kém', content: 'https://www.youtube.com/shorts/4cTo9syjpmU' },
+            { id: 2, title: 'Hóa Đơn', content: 'https://drive.google.com/drive/folders/1Z2AphM5VD2uVF2FZOcei_AZMWS94Sk-a?usp=drive_link' },
+            { id: 3, title: 'Giá Nhập Linh Kiện', content: 'https://drive.google.com/drive/folders/1ESwRqBJIQYZJyN9M1WpF1QM_yaegLZu9?usp=drive_link' },
+            { id: 4, title: 'Chỉnh sửa ảnh', content: 'https://docs.google.com/document/d/15sKt2icIBsO2A3dtStVNHeHRPOcM6n0MXNzJVEdKhik/edit?usp=drive_link' },
+            { id: 5, title: 'Fix 2 sim dùng 4g', content: 'https://www.facebook.com/share/v/1DRSg6JZR6/?' },
+            { id: 6, title: 'Báo Giá Android', content: 'https://byvn.net/ArKp' },
+            { id: 7, title: 'Báo Giá iPhone', content: 'https://byvn.net/lO9c' },
+            { id: 8, title: 'Tải Tool Mobile', content: 'https://app.mediafire.com/folder/ounjl1vy9e6v6' },
+            { id: 9, title: 'quynhbupbe', content: 'https://quynhbupbehp2026.github.io/' },
+            { id: 10, title: 'Check TK Xiaomi', content: 'https://i.mi.com/find/device/activation/lockStatus' },
+            { id: 11, title: 'Check iCloud = IMEI (Link 2)', content: 'https://iunlocker.com/check_imei.php' },
+            { id: 12, title: 'Check iCloud = IMEI (Link 1)', content: 'https://sickw.com/' }
+        ];
+
+        let swNotesData = [];
+
+        function loadSwNotes() {
+            const saved = localStorage.getItem('sw_web_links_v1');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        swNotesData = parsed;
+                    } else {
+                        swNotesData = [...DEFAULT_SW_WEB_LINKS];
+                    }
+                } catch(e) {
+                    swNotesData = [...DEFAULT_SW_WEB_LINKS];
+                }
+            } else {
+                swNotesData = [...DEFAULT_SW_WEB_LINKS];
+            }
+
+            if (db) {
+                db.collection("portal").doc("sw_links_data").onSnapshot(doc => {
+                    if (doc.exists && doc.data().items && Array.isArray(doc.data().items)) {
+                        swNotesData = doc.data().items;
+                        localStorage.setItem('sw_web_links_v1', JSON.stringify(swNotesData));
+                        if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                            renderSwNotesList();
+                        }
+                    }
+                });
+            }
+        }
+        loadSwNotes();
+
+        function syncSwNotes() {
+            localStorage.setItem('sw_web_links_v1', JSON.stringify(swNotesData));
+            if (db && isUserAdmin) {
+                db.collection("portal").doc("sw_links_data").set({
+                    items: swNotesData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(err => console.warn(err));
+            }
+        }
+
+        function openSwNotesModal() {
+            const modal = document.getElementById('swNotesModal');
+            if (!modal) return;
+            const searchInput = document.getElementById('swLinkSearchInput');
+            if (searchInput) searchInput.value = '';
+            cancelSwNoteForm();
+            renderSwNotesList();
+            modal.classList.add('active');
+        }
+
+        function closeSwNotesModal() {
+            const modal = document.getElementById('swNotesModal');
+            if (modal) modal.classList.remove('active');
+            cancelSwNoteForm();
+        }
+
+        function toggleSwLinkForm() {
+            if (!isUserAdmin) {
+                alert("Vui lòng đăng nhập quyền Quản trị viên để thêm/sửa link web!");
+                return;
+            }
+            const form = document.getElementById('swLinkForm');
+            if (form.style.display === 'none' || !form.style.display) {
+                document.getElementById('swLinkEditId').value = '';
+                document.getElementById('swLinkFormTitle').innerHTML = '➕ THÊM LIÊN KẾT WEB MỚI';
+                document.getElementById('swNoteTitleInput').value = '';
+                document.getElementById('swNotesContent').value = '';
+                form.style.display = 'block';
+                document.getElementById('swNoteTitleInput').focus();
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
+        function cancelSwNoteForm() {
+            const form = document.getElementById('swLinkForm');
+            if (form) form.style.display = 'none';
+            const editId = document.getElementById('swLinkEditId');
+            if (editId) editId.value = '';
+        }
+
+        function handleSaveSwNoteSubmit(event) {
+            if (event) event.preventDefault();
+            if (!isUserAdmin) {
+                alert("Chỉ quản trị viên mới có quyền lưu!");
+                return;
+            }
+            const editId = document.getElementById('swLinkEditId').value;
+            const title = document.getElementById('swNoteTitleInput').value.trim();
+            const content = document.getElementById('swNotesContent').value.trim();
+
+            if (!title || !content) {
+                alert("Vui lòng nhập đầy đủ tiêu đề và link web!");
+                return;
+            }
+
+            if (editId) {
+                const target = swNotesData.find(item => String(item.id) === String(editId));
+                if (target) {
+                    target.title = title;
+                    target.content = content;
+                }
+                showToast("Đã cập nhật liên kết web!");
+            } else {
+                const newLink = {
+                    id: Date.now(),
+                    title: title,
+                    content: content
+                };
+                swNotesData.unshift(newLink);
+                showToast("Đã thêm liên kết web mới!");
+            }
+
+            syncSwNotes();
+            cancelSwNoteForm();
+            renderSwNotesList();
+        }
+
+        function editSwNote(id) {
+            if (!isUserAdmin) return;
+            const target = swNotesData.find(item => String(item.id) === String(id));
+            if (!target) return;
+            document.getElementById('swLinkEditId').value = target.id;
+            document.getElementById('swLinkFormTitle').innerHTML = `✏️ CHỈNH SỬA: ${escapeHtml(target.title)}`;
+            document.getElementById('swNoteTitleInput').value = target.title;
+            document.getElementById('swNotesContent').value = target.content;
+            const form = document.getElementById('swLinkForm');
+            form.style.display = 'block';
+            document.getElementById('swNoteTitleInput').focus();
+        }
+
+        function deleteSwNote(id, event) {
+            if (event) event.stopPropagation();
+            if (!isUserAdmin) return;
+            const target = swNotesData.find(item => String(item.id) === String(id));
+            if (!target) return;
+            if (!confirm(`Bạn có chắc muốn xóa liên kết "${target.title}" không?`)) return;
+
+            swNotesData = swNotesData.filter(item => String(item.id) !== String(id));
+            syncSwNotes();
+            renderSwNotesList();
+            showToast(`Đã xóa liên kết "${target.title}"!`);
+        }
+
+        function copySingleSwNote(id) {
+            const target = swNotesData.find(item => String(item.id) === String(id));
+            if (!target || !target.content) return;
+            copyToClipboard(target.content, "Đã sao chép link web!");
+        }
+
+        function openSwUrl(url) {
+            if (!url) return;
+            let finalUrl = url.trim();
+            if (!/^https?:\/\//i.test(finalUrl)) {
+                finalUrl = 'https://' + finalUrl;
+            }
+            window.open(finalUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function renderSwNotesList() {
+            const container = document.getElementById('swNotesList');
+            if (!container) return;
+
+            const searchInput = document.getElementById('swLinkSearchInput');
+            const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            let list = swNotesData;
+            if (keyword) {
+                list = list.filter(item => {
+                    const t = (item.title || '').toLowerCase();
+                    const c = (item.content || '').toLowerCase();
+                    return t.includes(keyword) || c.includes(keyword);
+                });
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: #64748b; font-weight: 700; font-size: 0.95rem;">
+                        ${keyword ? 'Không tìm thấy liên kết phù hợp với từ khóa.' : 'Chưa có liên kết web nào.'}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const title = item.title || 'Không có tiêu đề';
+                const url = item.content || '';
+                return `
+                    <div class="sw-link-card">
+                        <div class="sw-link-title" onclick="openSwUrl('${escapeHtml(url)}')" title="${escapeHtml(title)} - Bấm để mở liên kết">
+                            ${escapeHtml(title)}
+                        </div>
+                        <div class="sw-link-actions">
+                            <button type="button" class="sw-link-icon-btn copy-btn" onclick="copySingleSwNote('${item.id}')" title="Sao chép link web">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button type="button" class="sw-link-icon-btn sw-btn-edit" onclick="editSwNote('${item.id}')" title="Sửa link web">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="sw-link-icon-btn sw-btn-del" onclick="deleteSwNote('${item.id}', event)" title="Xóa liên kết">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function switchToolTab(tabId) {
@@ -2022,6 +2556,10 @@
                 openToolModal();
                 return false;
             }
+            if (url === "#popup-sw-links" || (title && title.toUpperCase().includes("CHECK ICLOUD"))) {
+                openSwNotesModal();
+                return false;
+            }
             // Mục ULTRA & ID APPLE hoặc Gemini mở bằng tab mới
             const isAppleGemini = (title && title.toUpperCase().includes("ULTRA & ID APPLE")) || 
                                   (url && url.includes("gemini.google.com"));
@@ -2070,7 +2608,7 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        ${!isToolPopup && item.url !== "#popup-tools" ? `
+                        ${!isToolPopup && item.url !== "#popup-tools" && item.url !== "#popup-sw-links" ? `
                         <button class="action-icon copy-btn" onclick="copyLink('${item.url}')" title="Sao chép link">
                             <i class="fa-regular fa-copy"></i>
                         </button>
@@ -2256,6 +2794,9 @@
 
             closeItemModal();
             renderCards();
+            if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                renderSwNotesList();
+            }
             syncToFirestore(linksList);
         }
 
@@ -2264,6 +2805,9 @@
             if (confirm(`Bạn có chắc chắn muốn xóa liên kết "${linksList[index].title}" không?`)) {
                 linksList.splice(index, 1);
                 renderCards();
+            if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
+                renderSwNotesList();
+            }
                 syncToFirestore(linksList);
                 showToast("Đã xóa liên kết!");
             }
