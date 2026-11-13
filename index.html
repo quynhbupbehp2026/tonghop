@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QuynhBupBe</title>
     <!-- Favicon chữ Q màu hồng nổi bật -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%230f172a'/><text x='50%' y='68%' font-size='64' font-weight='900' font-family='Arial, sans-serif' fill='%23ec4899' text-anchor='middle'>Q</text></svg>">
@@ -37,6 +37,7 @@
             overflow-x: hidden;
             width: 100%;
             max-width: 100%;
+            touch-action: pan-y;
         }
 
         body {
@@ -1268,7 +1269,7 @@
             .header-top-actions {
                 display: none !important; /* Ẩn nhóm nút trên đầu khi ở mobile */
             }
-            /* TRÊN MOBILE VÔ HIỆU HÓA HOÀN TOÀN CÁC NÚT SỬA/XÓA TRÊN CARD */
+            <!-- TRÊN MOBILE VÔ HIỆU HÓA HOÀN TOÀN TÍNH NĂNG CHỈNH SỬA -->
             .admin-controls {
                 display: none !important;
             }
@@ -1277,6 +1278,22 @@
             }
             .footer-admin-actions {
                 display: none !important; /* Ẩn nút sửa/đăng nhập ở chân trang trên mobile */
+            }
+            .tab-admin-actions {
+                display: none !important; /* Ẩn nút sửa/xóa tab trong popup Tool Mobile */
+            }
+            .btn-add-tab, .btn-add-subtool {
+                display: none !important; /* Ẩn nút Thêm mục, Thêm tool trong popup Tool Mobile */
+            }
+            .tool-card-actions {
+                display: none !important; /* Ẩn các nút bút chì/thùng rác trong thẻ tool */
+            }
+            .sw-link-btn-add {
+                display: none !important; /* Ẩn nút thêm link trong popup link web */
+            }
+            .sw-link-icon-btn.sw-btn-edit,
+            .sw-link-icon-btn.sw-btn-del {
+                display: none !important; /* Ẩn nút sửa/xóa trong popup link web */
             }
             .dashboard-wrapper {
                 gap: 12px;
@@ -1362,7 +1379,7 @@
                     <a href="https://www.facebook.com/" target="_blank" class="social-btn facebook-btn" title="Facebook Quynh Bup Be">
                         <i class="fa-brands fa-facebook-f"></i>
                     </a>
-                    <span class="brand-contact">QUYNH BUP BE : 0375 239 239</span>
+                    <span class="brand-contact">QUYNH BUP BE : <span style="color: #ffffff !important;">0375 239 239</span></span>
                     <a href="https://zalo.me/0375239239" target="_blank" class="social-btn zalo-btn" title="Zalo 0375 239 239">
                         Zalo
                     </a>
@@ -2882,7 +2899,7 @@
         let isLongPressTriggered = false;
 
         function startPressTimer(index) {
-            if (!isUserAdmin) return;
+            if (isMobileDevice() || !isUserAdmin) return;
             isLongPressTriggered = false;
             pressTimer = setTimeout(() => {
                 isLongPressTriggered = true;
