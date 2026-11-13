@@ -430,6 +430,91 @@
         .toast-check {
             color: #34d399;
         }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .btn-edit-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: #f8fafc;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-edit-mode:hover {
+            background: #334155;
+            border-color: #64748b;
+        }
+
+        .btn-edit-mode.active {
+            background: #e11d48;
+            border-color: #f43f5e;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.4);
+            animation: pulse-edit 2s infinite;
+        }
+
+        @keyframes pulse-edit {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        .btn-reset-data {
+            padding: 5px 9px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reset-data:hover {
+            background: #1e293b;
+            color: #f1f5f9;
+        }
+
+        /* Khi đang ở chế độ chỉnh sửa */
+        body.is-editing .price-cell,
+        body.is-editing .multi-price-item {
+            cursor: text !important;
+            outline: 1.5px dashed #f59e0b !important;
+            outline-offset: -2px;
+            background-color: rgba(245, 158, 11, 0.08) !important;
+        }
+
+        body.is-editing .price-text:hover,
+        body.is-editing .multi-price-item:hover {
+            background-color: rgba(245, 158, 11, 0.2) !important;
+        }
+
+        .edit-notice-bar {
+            background: #f59e0b;
+            color: #78350f;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-align: center;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
     </style>
 </head>
 <body>
@@ -443,6 +528,17 @@
                     </div>
                     <div class="brand-title">BẢNG BÁO GIÁ NHANH</div>
                 </div>
+                <div class="header-actions">
+                    <button id="btnToggleEdit" class="btn-edit-mode" onclick="toggleEditMode()" title="Bật/Tắt chế độ sửa giá">
+                        <span>✏️</span> <span id="btnEditText">Sửa giá</span>
+                    </button>
+                    <button id="btnResetData" class="btn-reset-data" onclick="resetToDefaultData()" title="Khôi phục bảng giá mặc định ban đầu">
+                        <span>↺ Gốc</span>
+                    </button>
+                </div>
+            </div>
+            <div id="editNoticeBar" class="edit-notice-bar hidden">
+                ⚠️ Đang ở chế độ sửa giá: Bấm trực tiếp vào giá để sửa. Xong bấm lại nút "Xong" để lưu!
             </div>
 
             <div class="search-wrap">
@@ -643,6 +739,120 @@
             { model: 'Redmi 10 4G', price: '450' }
         ];
 
+        const DEFAULT_MAN_IPHONE_DATA = MAN_IPHONE_DATA;
+        const DEFAULT_PIN_IPHONE_DATA = PIN_IPHONE_DATA;
+        const DEFAULT_SAMSUNG_DATA = SAMSUNG_DATA;
+        const DEFAULT_OPPO_REALME_DATA = OPPO_REALME_DATA;
+        const DEFAULT_VIVO_VSMART_DATA = VIVO_VSMART_DATA;
+        const DEFAULT_XIAOMI_POCO_DATA = XIAOMI_POCO_DATA;
+
+        let MAN_IPHONE_LIST = [];
+        let PIN_IPHONE_LIST = [];
+        let SAMSUNG_LIST = [];
+        let OPPO_REALME_LIST = [];
+        let VIVO_VSMART_LIST = [];
+        let XIAOMI_POCO_LIST = [];
+
+        const STORAGE_KEY = 'kimchi_baogia_data';
+
+        function loadAppData() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    MAN_IPHONE_LIST = parsed.manIphone || JSON.parse(JSON.stringify(DEFAULT_MAN_IPHONE_DATA));
+                    PIN_IPHONE_LIST = parsed.pinIphone || JSON.parse(JSON.stringify(DEFAULT_PIN_IPHONE_DATA));
+                    SAMSUNG_LIST = parsed.samsung || JSON.parse(JSON.stringify(DEFAULT_SAMSUNG_DATA));
+                    OPPO_REALME_LIST = parsed.oppo || JSON.parse(JSON.stringify(DEFAULT_OPPO_REALME_DATA));
+                    VIVO_VSMART_LIST = parsed.vivo || JSON.parse(JSON.stringify(DEFAULT_VIVO_VSMART_DATA));
+                    XIAOMI_POCO_LIST = parsed.xiaomi || JSON.parse(JSON.stringify(DEFAULT_XIAOMI_POCO_DATA));
+                    return;
+                }
+            } catch (e) {
+                console.error("Lỗi đọc dữ liệu từ localStorage:", e);
+            }
+            MAN_IPHONE_LIST = JSON.parse(JSON.stringify(DEFAULT_MAN_IPHONE_DATA));
+            PIN_IPHONE_LIST = JSON.parse(JSON.stringify(DEFAULT_PIN_IPHONE_DATA));
+            SAMSUNG_LIST = JSON.parse(JSON.stringify(DEFAULT_SAMSUNG_DATA));
+            OPPO_REALME_LIST = JSON.parse(JSON.stringify(DEFAULT_OPPO_REALME_DATA));
+            VIVO_VSMART_LIST = JSON.parse(JSON.stringify(DEFAULT_VIVO_VSMART_DATA));
+            XIAOMI_POCO_LIST = JSON.parse(JSON.stringify(DEFAULT_XIAOMI_POCO_DATA));
+        }
+
+        function saveAppData() {
+            try {
+                const payload = {
+                    manIphone: MAN_IPHONE_LIST,
+                    pinIphone: PIN_IPHONE_LIST,
+                    samsung: SAMSUNG_LIST,
+                    oppo: OPPO_REALME_LIST,
+                    vivo: VIVO_VSMART_LIST,
+                    xiaomi: XIAOMI_POCO_LIST,
+                    updatedAt: new Date().toISOString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.error("Lỗi lưu localStorage:", e);
+            }
+        }
+
+        function resetToDefaultData() {
+            if (confirm("Bạn có chắc chắn muốn khôi phục toàn bộ bảng giá về mặc định gốc ban đầu không?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                loadAppData();
+                renderTabs();
+                renderTables();
+                showToast("Đã khôi phục bảng giá mặc định!");
+            }
+        }
+
+        let isEditingMode = false;
+
+        function toggleEditMode() {
+            isEditingMode = !isEditingMode;
+            const btn = document.getElementById('btnToggleEdit');
+            const btnText = document.getElementById('btnEditText');
+            const noticeBar = document.getElementById('editNoticeBar');
+
+            if (isEditingMode) {
+                document.body.classList.add('is-editing');
+                btn.classList.add('active');
+                btnText.textContent = 'Xong (Lưu)';
+                noticeBar.classList.remove('hidden');
+                showToast("Chế độ sửa: Bấm trực tiếp vào giá để sửa");
+            } else {
+                document.body.classList.remove('is-editing');
+                btn.classList.remove('active');
+                btnText.textContent = 'Sửa giá';
+                noticeBar.classList.add('hidden');
+                saveAppData();
+                showToast("Đã lưu bảng giá mới!");
+            }
+            renderTables();
+        }
+
+        function updatePriceValue(datasetKey, rowIndex, fieldKey, multiIndex, newValue) {
+            let list = null;
+            if (datasetKey === 'manIphone') list = MAN_IPHONE_LIST;
+            else if (datasetKey === 'pinIphone') list = PIN_IPHONE_LIST;
+            else if (datasetKey === 'samsung') list = SAMSUNG_LIST;
+            else if (datasetKey === 'oppo') list = OPPO_REALME_LIST;
+            else if (datasetKey === 'vivo') list = VIVO_VSMART_LIST;
+            else if (datasetKey === 'xiaomi') list = XIAOMI_POCO_LIST;
+
+            if (!list || !list[rowIndex]) return;
+            const clean = newValue.trim();
+
+            if (multiIndex !== null && multiIndex !== undefined) {
+                if (list[rowIndex].multiZin && list[rowIndex].multiZin[multiIndex] !== undefined) {
+                    list[rowIndex].multiZin[multiIndex] = clean;
+                }
+            } else {
+                list[rowIndex][fieldKey] = clean;
+            }
+            saveAppData();
+        }
+
         let activeTab = 'man-iphone';
         let searchQuery = '';
         let toastTimeout = null;
@@ -680,16 +890,41 @@
             }
         }
 
-        function copyToClipboard(text, customMsg) {
-            const helper = document.getElementById('clipboardHelper');
-            helper.value = text;
-            helper.select();
-            helper.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
+        async function copyToClipboard(text, customMsg) {
+            let success = false;
+            // 1. Cách 1: Thử Clipboard API hiện đại
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    success = true;
+                } catch (e) {
+                    console.warn("Clipboard API failed, falling back to textarea:", e);
+                }
+            }
+
+            // 2. Cách 2: Fallback textarea execCommand (chạy tốt trong iframe)
+            if (!success) {
+                const helper = document.getElementById('clipboardHelper');
+                helper.value = text;
+                helper.style.position = 'fixed';
+                helper.style.top = '10px';
+                helper.style.left = '10px';
+                helper.style.opacity = '0.01';
+                helper.focus();
+                helper.select();
+                helper.setSelectionRange(0, 99999);
+                try {
+                    success = document.execCommand('copy');
+                } catch (err) {
+                    console.error("execCommand copy error:", err);
+                }
+            }
+
+            if (success) {
                 showToast(customMsg || `Đã copy: ${text}`);
-            } catch (err) {
-                showToast('Không thể copy tự động!');
+            } else {
+                // Fallback cuối cùng hiển thị hộp thoại prompt để copy thủ công nếu mọi cơ chế bảo mật chặn
+                prompt("Hãy bấm Ctrl+C (hoặc giữ ngón tay để sao chép):", text);
             }
         }
 
@@ -717,12 +952,12 @@
 
         function getFilteredDataByTab() {
             return {
-                'man-iphone': MAN_IPHONE_DATA.filter(r => matchesQuery(`man iphone ${r.model}`, searchQuery)),
-                'pin-iphone': PIN_IPHONE_DATA.filter(r => matchesQuery(`pin iphone ${r.model}`, searchQuery)),
-                'samsung': SAMSUNG_DATA.filter(r => matchesQuery(`samsung lcd ${r.model}`, searchQuery)),
-                'oppo-realme': OPPO_REALME_DATA.filter(r => matchesQuery(`oppo realme ${r.model}`, searchQuery)),
-                'vivo-vsmart': VIVO_VSMART_DATA.filter(r => matchesQuery(`vivo vsmart ${r.model}`, searchQuery)),
-                'xiaomi-poco': XIAOMI_POCO_DATA.filter(r => matchesQuery(`xiaomi poco redmi ${r.model}`, searchQuery))
+                'man-iphone': MAN_IPHONE_LIST.filter(r => matchesQuery(`man iphone ${r.model}`, searchQuery)),
+                'pin-iphone': PIN_IPHONE_LIST.filter(r => matchesQuery(`pin iphone ${r.model}`, searchQuery)),
+                'samsung': SAMSUNG_LIST.filter(r => matchesQuery(`samsung lcd ${r.model}`, searchQuery)),
+                'oppo-realme': OPPO_REALME_LIST.filter(r => matchesQuery(`oppo realme ${r.model}`, searchQuery)),
+                'vivo-vsmart': VIVO_VSMART_LIST.filter(r => matchesQuery(`vivo vsmart ${r.model}`, searchQuery)),
+                'xiaomi-poco': XIAOMI_POCO_LIST.filter(r => matchesQuery(`xiaomi poco redmi ${r.model}`, searchQuery))
             };
         }
 
@@ -782,15 +1017,36 @@
             }).join('');
         }
 
-        function renderPriceCell(itemTitle, rawVal, colorClass = 'p-red') {
-            if (!isValidPrice(rawVal)) {
+        function handleCellClick(el, itemTitle, rawVal, datasetKey, rowIndex, fieldKey, multiIndex) {
+            if (isEditingMode) {
+                // Đang ở chế độ sửa giá: Hiện prompt chỉnh sửa
+                const currentText = rawVal || '';
+                const newPrice = prompt(`Chỉnh sửa giá cho [${itemTitle}]:\n(Để trống hoặc '-' nếu hết hàng)`, currentText);
+                if (newPrice !== null && newPrice !== currentText) {
+                    updatePriceValue(datasetKey, rowIndex, fieldKey, multiIndex, newPrice);
+                    renderTables();
+                    showToast(`Đã đổi giá: ${newPrice}`);
+                }
+                return;
+            }
+
+            // Chế độ thông thường: Copy báo giá
+            handlePriceClick(el, itemTitle, rawVal);
+        }
+
+        function renderPriceCell(itemTitle, rawVal, colorClass = 'p-red', datasetKey = '', rowIndex = -1, fieldKey = '') {
+            const hasPrice = isValidPrice(rawVal);
+            if (!hasPrice && !isEditingMode) {
                 return `<td><span class="empty-val">${rawVal || ''}</span></td>`;
             }
             const safeTitle = itemTitle.replace(/'/g, "\\'");
-            const safeVal = rawVal.replace(/'/g, "\\'");
+            const safeVal = (rawVal || '').replace(/'/g, "\\'");
+            const clickAttr = `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', '${datasetKey}', ${rowIndex}, '${fieldKey}')"`;
+            const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "Chạm để copy báo giá";
+
             return `
-                <td class="price-cell ${colorClass}" onclick="handlePriceClick(this, '${safeTitle}', '${safeVal}')" title="Chạm để copy báo giá">
-                    <span class="price-text">${rawVal}</span>
+                <td class="price-cell ${colorClass}" ${clickAttr} title="${titleTooltip}">
+                    <span class="price-text">${rawVal || '-'}</span>
                 </td>
             `;
         }
@@ -825,30 +1081,34 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${rows.map((row, idx) => {
-                                const rowCls = getRowClass(row.highlight, idx);
+                            ${rows.map((row) => {
+                                const originalIdx = MAN_IPHONE_LIST.findIndex(r => r.model === row.model);
+                                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
+                                const rowCls = getRowClass(row.highlight, actualIdx);
                                 let zinCellHtml = '';
                                 if (row.multiZin) {
                                     const safeTitle = `Màn iPhone ${row.model} Zin`.replace(/'/g, "\\'");
                                     zinCellHtml = `
                                         <td style="padding:0;">
                                             <div class="multi-price-stack">
-                                                ${row.multiZin.map(v => {
-                                                    const safeVal = v.replace(/'/g, "\\'");
-                                                    return `<div class="multi-price-item p-red" onclick="handlePriceClick(this, '${safeTitle}', '${safeVal}')">${v}</div>`;
+                                                ${row.multiZin.map((v, mIdx) => {
+                                                    const safeVal = (v || '').replace(/'/g, "\\'");
+                                                    const clickAttr = `onclick="handleCellClick(this, '${safeTitle}', '${safeVal}', 'manIphone', ${actualIdx}, 'zin', ${mIdx})"`;
+                                                    const titleTooltip = isEditingMode ? "Bấm để sửa giá" : "Chạm để copy báo giá";
+                                                    return `<div class="multi-price-item p-red" ${clickAttr} title="${titleTooltip}">${v}</div>`;
                                                 }).join('')}
                                             </div>
                                         </td>
                                     `;
                                 } else {
-                                    zinCellHtml = renderPriceCell(`Màn iPhone ${row.model} Zin`, row.zin, 'p-red');
+                                    zinCellHtml = renderPriceCell(`Màn iPhone ${row.model} Zin`, row.zin, 'p-red', 'manIphone', actualIdx, 'zin');
                                 }
                                 return `
                                     <tr class="${rowCls}">
                                         <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
                                         ${zinCellHtml}
-                                        ${renderPriceCell(`Màn iPhone ${row.model} Lô`, row.lo, 'p-blue')}
-                                        ${renderPriceCell(`Màn iPhone ${row.model} GX`, row.gx, 'p-purple')}
+                                        ${renderPriceCell(`Màn iPhone ${row.model} Lô`, row.lo, 'p-blue', 'manIphone', actualIdx, 'lo')}
+                                        ${renderPriceCell(`Màn iPhone ${row.model} GX`, row.gx, 'p-purple', 'manIphone', actualIdx, 'gx')}
                                     </tr>
                                 `;
                             }).join('')}
@@ -878,14 +1138,16 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${rows.map((row, idx) => {
-                                const rowCls = getRowClass(row.highlight, idx);
+                            ${rows.map((row) => {
+                                const originalIdx = PIN_IPHONE_LIST.findIndex(r => r.model === row.model);
+                                const actualIdx = originalIdx >= 0 ? originalIdx : 0;
+                                const rowCls = getRowClass(row.highlight, actualIdx);
                                 return `
                                     <tr class="${rowCls}">
                                         <td class="text-model-dark">${highlightSearchText(row.model, searchQuery)}</td>
-                                        ${renderPriceCell(`Pin iPhone ${row.model} Rẻ`, row.re, 'p-red')}
-                                        ${renderPriceCell(`Pin iPhone ${row.model} DLC`, row.dlc, 'p-blue')}
-                                        ${renderPriceCell(`Pin iPhone ${row.model} CD,DLC`, row.cddlc, 'p-purple')}
+                                        ${renderPriceCell(`Pin iPhone ${row.model} Rẻ`, row.re, 'p-red', 'pinIphone', actualIdx, 're')}
+                                        ${renderPriceCell(`Pin iPhone ${row.model} DLC`, row.dlc, 'p-blue', 'pinIphone', actualIdx, 'dlc')}
+                                        ${renderPriceCell(`Pin iPhone ${row.model} CD,DLC`, row.cddlc, 'p-purple', 'pinIphone', actualIdx, 'cddlc')}
                                     </tr>
                                 `;
                             }).join('')}
@@ -895,8 +1157,14 @@
             `;
         }
 
-        function renderBrandTable({ title, subtitle, prefixName, rows }) {
+        function renderBrandTable({ title, subtitle, prefixName, rows, datasetKey }) {
             if (rows.length === 0) return '';
+            let targetList = [];
+            if (datasetKey === 'samsung') targetList = SAMSUNG_LIST;
+            else if (datasetKey === 'oppo') targetList = OPPO_REALME_LIST;
+            else if (datasetKey === 'vivo') targetList = VIVO_VSMART_LIST;
+            else if (datasetKey === 'xiaomi') targetList = XIAOMI_POCO_LIST;
+
             return `
                 <section class="table-card">
                     <div class="card-header">
@@ -915,14 +1183,16 @@
                         </thead>
                         <tbody>
                             ${rows.map((row, idx) => {
+                                const originalIdx = targetList.findIndex(r => r.model === row.model);
+                                const actualIdx = originalIdx >= 0 ? originalIdx : idx;
                                 const rowCls = idx % 2 === 1 ? 'row-even' : 'row-odd';
                                 const modelColor = idx % 2 === 0 ? 'text-model-red' : 'text-model-blue';
                                 const hasPrice = isValidPrice(row.price);
                                 return `
                                     <tr class="${rowCls}">
                                         <td class="${modelColor}">${highlightSearchText(row.model, searchQuery)}</td>
-                                        ${hasPrice
-                                            ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue')
+                                        ${hasPrice || isEditingMode
+                                            ? renderPriceCell(`${prefixName} ${row.model}`, row.price, idx % 2 === 0 ? 'p-red' : 'p-blue', datasetKey, actualIdx, 'price')
                                             : `<td><span class="contact-badge">Liên hệ</span></td>`
                                         }
                                     </tr>
@@ -941,12 +1211,12 @@
 
             const totalGlobalMatches = Object.values(filteredMap).reduce((sum, arr) => sum + arr.length, 0);
 
-            const manIp = isSearching ? filteredMap['man-iphone'] : (activeTab === 'man-iphone' ? MAN_IPHONE_DATA : []);
-            const pinIp = isSearching ? filteredMap['pin-iphone'] : (activeTab === 'pin-iphone' ? PIN_IPHONE_DATA : []);
-            const samsung = isSearching ? filteredMap['samsung'] : (activeTab === 'samsung' ? SAMSUNG_DATA : []);
-            const oppo = isSearching ? filteredMap['oppo-realme'] : (activeTab === 'oppo-realme' ? OPPO_REALME_DATA : []);
-            const vivo = isSearching ? filteredMap['vivo-vsmart'] : (activeTab === 'vivo-vsmart' ? VIVO_VSMART_DATA : []);
-            const xiaomi = isSearching ? filteredMap['xiaomi-poco'] : (activeTab === 'xiaomi-poco' ? XIAOMI_POCO_DATA : []);
+            const manIp = isSearching ? filteredMap['man-iphone'] : (activeTab === 'man-iphone' ? MAN_IPHONE_LIST : []);
+            const pinIp = isSearching ? filteredMap['pin-iphone'] : (activeTab === 'pin-iphone' ? PIN_IPHONE_LIST : []);
+            const samsung = isSearching ? filteredMap['samsung'] : (activeTab === 'samsung' ? SAMSUNG_LIST : []);
+            const oppo = isSearching ? filteredMap['oppo-realme'] : (activeTab === 'oppo-realme' ? OPPO_REALME_LIST : []);
+            const vivo = isSearching ? filteredMap['vivo-vsmart'] : (activeTab === 'vivo-vsmart' ? VIVO_VSMART_LIST : []);
+            const xiaomi = isSearching ? filteredMap['xiaomi-poco'] : (activeTab === 'xiaomi-poco' ? XIAOMI_POCO_LIST : []);
 
             if (isSearching) {
                 document.getElementById('searchResultCount').textContent = `Tìm thấy ${totalGlobalMatches} kết quả trên toàn bộ bảng giá`;
@@ -970,31 +1240,36 @@
                     title: 'SAMSUNG',
                     subtitle: 'Màn LCD (Rẻ)',
                     prefixName: 'Màn Samsung',
-                    rows: samsung
+                    rows: samsung,
+                    datasetKey: 'samsung'
                 }),
                 renderBrandTable({
                     title: 'OPPO - REALME',
                     subtitle: '',
                     prefixName: 'Màn',
-                    rows: oppo
+                    rows: oppo,
+                    datasetKey: 'oppo'
                 }),
                 renderBrandTable({
                     title: 'VIVO - VSMART',
                     subtitle: '',
                     prefixName: 'Màn Vivo',
-                    rows: vivo
+                    rows: vivo,
+                    datasetKey: 'vivo'
                 }),
                 renderBrandTable({
                     title: 'XIAOMI - POCO',
                     subtitle: '',
                     prefixName: 'Màn Xiaomi',
-                    rows: xiaomi
+                    rows: xiaomi,
+                    datasetKey: 'xiaomi'
                 })
             ].filter(Boolean);
 
             container.innerHTML = blocks.join('');
         }
 
+        loadAppData();
         renderTabs();
         renderTables();
     </script>
