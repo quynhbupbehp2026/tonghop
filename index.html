@@ -1997,6 +1997,13 @@
                 openToolModal();
                 return false;
             }
+            // Mục ULTRA & ID APPLE hoặc Gemini mở bằng tab mới
+            const isAppleGemini = (title && title.toUpperCase().includes("ULTRA & ID APPLE")) || 
+                                  (url && url.includes("gemini.google.com"));
+            if (isAppleGemini) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+                return false;
+            }
             // Mở link dạng popup iframe xem nhanh
             openWebPreview(url, title || "Xem trang");
             return false;
