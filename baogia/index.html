@@ -236,11 +236,15 @@
         }
 
         .card-badge {
-            font-size: 10px;
-            font-weight: 700;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 1px 7px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #eab308;
+            color: #ffffff;
+            padding: 2px 8px;
             border-radius: 999px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.3px;
         }
 
         .price-table {
@@ -487,7 +491,31 @@
             color: #f1f5f9;
         }
 
-        /* Khi đang ở chế độ chỉnh sửa */
+        .btn-add-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #eab308;
+            background: rgba(234, 179, 8, 0.2);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-add-row:hover {
+            background: #eab308;
+            color: #78350f;
+        }
+
+        .card-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
         body.is-editing .price-cell,
         body.is-editing .multi-price-item {
             cursor: text !important;
@@ -529,16 +557,13 @@
                     <div class="brand-title">BẢNG BÁO GIÁ NHANH</div>
                 </div>
                 <div class="header-actions">
-                    <button id="btnToggleEdit" class="btn-edit-mode" onclick="toggleEditMode()" title="Bật/Tắt chế độ sửa giá">
+                    <button id="btnToggleEdit" class="btn-edit-mode" onclick="toggleEditMode()" title="Bật/Tắt chế độ sửa giá & thêm hàng">
                         <span>✏️</span> <span id="btnEditText">Sửa giá</span>
-                    </button>
-                    <button id="btnResetData" class="btn-reset-data" onclick="resetToDefaultData()" title="Khôi phục bảng giá mặc định ban đầu">
-                        <span>↺ Gốc</span>
                     </button>
                 </div>
             </div>
             <div id="editNoticeBar" class="edit-notice-bar hidden">
-                ⚠️ Đang ở chế độ sửa giá: Bấm trực tiếp vào giá để sửa. Xong bấm lại nút "Xong" để lưu!
+                ⚠️ Đang ở chế độ chỉnh sửa: Bấm vào ô giá để sửa, hoặc bấm nút "+ Thêm dòng" ở đầu bảng để thêm máy mới!
             </div>
 
             <div class="search-wrap">
@@ -796,14 +821,42 @@
             }
         }
 
-        function resetToDefaultData() {
-            if (confirm("Bạn có chắc chắn muốn khôi phục toàn bộ bảng giá về mặc định gốc ban đầu không?")) {
-                localStorage.removeItem(STORAGE_KEY);
-                loadAppData();
-                renderTabs();
-                renderTables();
-                showToast("Đã khôi phục bảng giá mặc định!");
+        function addNewRow(datasetKey) {
+            let list = null;
+            let titlePrompt = '';
+            if (datasetKey === 'manIphone') { list = MAN_IPHONE_LIST; titlePrompt = 'Màn iPhone'; }
+            else if (datasetKey === 'pinIphone') { list = PIN_IPHONE_LIST; titlePrompt = 'Pin iPhone'; }
+            else if (datasetKey === 'samsung') { list = SAMSUNG_LIST; titlePrompt = 'Samsung'; }
+            else if (datasetKey === 'oppo') { list = OPPO_REALME_LIST; titlePrompt = 'OPPO - Realme'; }
+            else if (datasetKey === 'vivo') { list = VIVO_VSMART_LIST; titlePrompt = 'Vivo - Vsmart'; }
+            else if (datasetKey === 'xiaomi') { list = XIAOMI_POCO_LIST; titlePrompt = 'Xiaomi - Poco'; }
+
+            if (!list) return;
+
+            const modelName = prompt(`Nhập tên dòng máy cần thêm vào [${titlePrompt}]:`, '');
+            if (!modelName || !modelName.trim()) return;
+
+            const trimmedModel = modelName.trim();
+
+            if (datasetKey === 'manIphone') {
+                const zin = prompt(`Nhập giá Zin cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                const lo = prompt(`Nhập giá Lô cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                const gx = prompt(`Nhập giá GX cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                list.push({ model: trimmedModel, zin: zin.trim(), lo: lo.trim(), gx: gx.trim(), highlight: '' });
+            } else if (datasetKey === 'pinIphone') {
+                const re = prompt(`Nhập giá Pin Rẻ cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                const dlc = prompt(`Nhập giá Pin DLC cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                const cddlc = prompt(`Nhập giá Pin CD,DLC cho ${trimmedModel}: (hoặc để trống)`, '') || '';
+                list.push({ model: trimmedModel, re: re.trim(), dlc: dlc.trim(), cddlc: cddlc.trim(), highlight: '' });
+            } else {
+                const price = prompt(`Nhập giá cho ${trimmedModel}: (hoặc để trống nếu 'Liên hệ')`, '') || '';
+                list.push({ model: trimmedModel, price: price.trim() });
             }
+
+            saveAppData();
+            renderTabs();
+            renderTables();
+            showToast(`Đã thêm dòng: ${trimmedModel}`);
         }
 
         let isEditingMode = false;
@@ -1063,13 +1116,19 @@
 
         function renderManIphoneTable(rows) {
             if (rows.length === 0) return '';
+            const addBtnHtml = isEditingMode 
+                ? `<button class="btn-add-row" onclick="addNewRow('manIphone')">+ Thêm dòng</button>` 
+                : '';
             return `
                 <section class="table-card">
                     <div class="card-header">
                         <div class="card-header-title">
                             <h2>Màn iPhone</h2>
                         </div>
-                        <span class="card-badge">${rows.length} dòng</span>
+                        <div class="card-header-actions">
+                            ${addBtnHtml}
+                            <span class="card-badge">${rows.length} dòng</span>
+                        </div>
                     </div>
                     <table class="price-table">
                         <thead>
@@ -1120,13 +1179,19 @@
 
         function renderPinIphoneTable(rows) {
             if (rows.length === 0) return '';
+            const addBtnHtml = isEditingMode 
+                ? `<button class="btn-add-row" onclick="addNewRow('pinIphone')">+ Thêm dòng</button>` 
+                : '';
             return `
                 <section class="table-card">
                     <div class="card-header">
                         <div class="card-header-title">
                             <h2>Pin iPhone</h2>
                         </div>
-                        <span class="card-badge">${rows.length} dòng</span>
+                        <div class="card-header-actions">
+                            ${addBtnHtml}
+                            <span class="card-badge">${rows.length} dòng</span>
+                        </div>
                     </div>
                     <table class="price-table">
                         <thead>
@@ -1165,6 +1230,10 @@
             else if (datasetKey === 'vivo') targetList = VIVO_VSMART_LIST;
             else if (datasetKey === 'xiaomi') targetList = XIAOMI_POCO_LIST;
 
+            const addBtnHtml = isEditingMode 
+                ? `<button class="btn-add-row" onclick="addNewRow('${datasetKey}')">+ Thêm dòng</button>` 
+                : '';
+
             return `
                 <section class="table-card">
                     <div class="card-header">
@@ -1172,7 +1241,10 @@
                             <h2>${title}</h2>
                             ${subtitle ? `<span style="font-size:11px;opacity:0.9;">(${subtitle})</span>` : ''}
                         </div>
-                        <span class="card-badge">${rows.length} mục</span>
+                        <div class="card-header-actions">
+                            ${addBtnHtml}
+                            <span class="card-badge">${rows.length} mục</span>
+                        </div>
                     </div>
                     <table class="price-table">
                         <thead>
