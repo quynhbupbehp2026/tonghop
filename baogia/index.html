@@ -657,6 +657,24 @@
             gap: 6px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
+
+        /* VÔ HIỆU HÓA CHỈNH SỬA TRÊN MOBILE, TRÊN MOBILE CHỈ ĐƯỢC XEM */
+        @media (max-width: 768px) {
+            .header-actions {
+                display: none !important; /* Ẩn nút SỬA */
+            }
+            .btn-add-row, .btn-add-col, .edit-notice-bar {
+                display: none !important; /* Ẩn các nút thêm dòng, thêm cột */
+            }
+            body.is-editing .price-cell,
+            body.is-editing .multi-price-item,
+            body.is-editing .model-cell,
+            body.is-editing .editable-brand-title {
+                outline: none !important;
+                background-color: transparent !important;
+                cursor: default !important;
+            }
+        }
     </style>
 </head>
 
@@ -979,13 +997,17 @@
             }
         }
 
+        function isMobileDevice() {
+            return window.innerWidth <= 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
         // --- CƠ CHẾ NHẤN GIỮ (LONG-PRESS) ĐỂ SỬA TÊN TAB & HÃNG ---
         let longPressTimer = null;
         let isLongPressTriggered = false;
 
         function startLongPress(e, type, id) {
-            // CHỈ cho phép nhấn giữ khi đang ở chế độ SỬA (isEditingMode = true)
-            if (!isEditingMode) return;
+            // Trên Mobile vô hiệu hóa chỉnh sửa hoàn toàn
+            if (isMobileDevice() || !isEditingMode) return;
             isLongPressTriggered = false;
             if (longPressTimer) clearTimeout(longPressTimer);
             longPressTimer = setTimeout(() => {
@@ -1133,6 +1155,10 @@
         let isEditingMode = false;
 
         function toggleEditMode() {
+            if (isMobileDevice()) {
+                showToast("Trên điện thoại chỉ hỗ trợ chế độ xem!");
+                return;
+            }
             isEditingMode = !isEditingMode;
             const btn = document.getElementById('btnToggleEdit');
             const btnText = document.getElementById('btnEditText');

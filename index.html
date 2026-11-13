@@ -552,9 +552,20 @@
             border-color: rgba(56, 189, 248, 0.25);
         }
 
-        .footer-btn.copy-address-btn:hover {
-            background: #38bdf8;
-            color: #0f172a;
+        .footer-admin-actions {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #1e293b;
+        }
+
+        @media (max-width: 768px) {
+            .footer-admin-actions {
+                display: flex !important;
+            }
         }
 
         /* POPUP XEM NHANH TRANG WEB (IFRAME MODAL) */
@@ -1246,14 +1257,7 @@
                 grid-template-columns: 1fr;
             }
             .header-top-actions {
-                position: fixed;
-                top: 10px;
-                right: 10px;
-                gap: 6px;
-            }
-            .admin-header-btn, .btn-toggle-edit {
-                padding: 6px 12px;
-                font-size: 0.8rem;
+                display: none !important; /* Ẩn nhóm nút trên đầu khi ở mobile */
             }
             .dashboard-wrapper {
                 gap: 12px;
@@ -1264,6 +1268,20 @@
             }
             .side-logo.android-logo, .side-logo.apple-logo {
                 font-size: 4.2rem;
+            }
+            .web-preview-modal-overlay {
+                padding: 0;
+            }
+            .web-preview-box {
+                width: 100vw;
+                max-width: 100vw;
+                height: 100%;
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+            }
+            .web-preview-header {
+                padding: 8px 12px;
             }
         }
 
@@ -1618,6 +1636,16 @@
                 <i class="fa-regular fa-copy"></i> Sao chép
             </button>
         </div>
+
+        <!-- Nhóm nút Đăng nhập / Chỉnh sửa ở dưới chân trang cho mobile -->
+        <div class="footer-admin-actions">
+            <button id="btnToggleEditMobile" class="btn-toggle-edit" onclick="toggleEditMode()">
+                <i class="fa-solid fa-pen-to-square"></i> <span id="editBtnTextMobile">Chỉnh sửa</span>
+            </button>
+            <button id="adminAuthBtnMobile" class="admin-header-btn" onclick="toggleAuthModal()">
+                <i class="fa-solid fa-lock"></i> <span id="authBtnTextMobile">Đăng nhập</span>
+            </button>
+        </div>
     </footer>
 
     <!-- MODAL: ĐĂNG NHẬP ADMIN -->
@@ -1824,17 +1852,26 @@
         function toggleEditMode() {
             if (!isUserAdmin) return;
             isEditingMode = !isEditingMode;
+            const btnEdit = document.getElementById('btnToggleEdit');
+            const editBtnText = document.getElementById('editBtnText');
+            const btnEditMob = document.getElementById('btnToggleEditMobile');
+            const editBtnTextMob = document.getElementById('editBtnTextMobile');
+
             if (isEditingMode) {
                 document.body.classList.add('is-editing');
                 document.getElementById('adminToolbar').classList.add('active');
-                document.getElementById('btnToggleEdit').classList.add('active-editing');
-                document.getElementById('editBtnText').textContent = "Xong sửa";
+                if (btnEdit) btnEdit.classList.add('active-editing');
+                if (editBtnText) editBtnText.textContent = "Xong sửa";
+                if (btnEditMob) btnEditMob.classList.add('active-editing');
+                if (editBtnTextMob) editBtnTextMob.textContent = "Xong sửa";
                 showToast("Đã bật chế độ chỉnh sửa!");
             } else {
                 document.body.classList.remove('is-editing');
                 document.getElementById('adminToolbar').classList.remove('active');
-                document.getElementById('btnToggleEdit').classList.remove('active-editing');
-                document.getElementById('editBtnText').textContent = "Chỉnh sửa";
+                if (btnEdit) btnEdit.classList.remove('active-editing');
+                if (editBtnText) editBtnText.textContent = "Chỉnh sửa";
+                if (btnEditMob) btnEditMob.classList.remove('active-editing');
+                if (editBtnTextMob) editBtnTextMob.textContent = "Chỉnh sửa";
                 showToast("Đã lưu và tắt chế độ chỉnh sửa!");
             }
         }
@@ -1842,20 +1879,46 @@
         // Cập nhật trạng thái Admin trên giao diện
         function setAdminState(adminActive) {
             isUserAdmin = adminActive;
+            const btnAuth = document.getElementById('adminAuthBtn');
+            const authText = document.getElementById('authBtnText');
+            const btnEdit = document.getElementById('btnToggleEdit');
+            const editBtnText = document.getElementById('editBtnText');
+
+            const btnAuthMob = document.getElementById('adminAuthBtnMobile');
+            const authTextMob = document.getElementById('authBtnTextMobile');
+            const btnEditMob = document.getElementById('btnToggleEditMobile');
+            const editBtnTextMob = document.getElementById('editBtnTextMobile');
+
             if (isUserAdmin) {
                 document.body.classList.add('is-admin');
-                document.getElementById('adminAuthBtn').classList.add('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng xuất";
-                document.getElementById('btnToggleEdit').style.display = "inline-flex";
+                if (btnAuth) btnAuth.classList.add('is-admin');
+                if (authText) authText.textContent = "Đăng xuất";
+                if (btnEdit) btnEdit.style.display = "inline-flex";
+
+                if (btnAuthMob) btnAuthMob.classList.add('is-admin');
+                if (authTextMob) authTextMob.textContent = "Đăng xuất";
+                if (btnEditMob) btnEditMob.style.display = "inline-flex";
             } else {
                 isEditingMode = false;
                 document.body.classList.remove('is-admin', 'is-editing');
-                document.getElementById('adminToolbar').classList.remove('active');
-                document.getElementById('adminAuthBtn').classList.remove('is-admin');
-                document.getElementById('authBtnText').textContent = "Đăng nhập";
-                document.getElementById('btnToggleEdit').style.display = "none";
-                document.getElementById('btnToggleEdit').classList.remove('active-editing');
-                document.getElementById('editBtnText').textContent = "Chỉnh sửa";
+                const tb = document.getElementById('adminToolbar');
+                if (tb) tb.classList.remove('active');
+
+                if (btnAuth) btnAuth.classList.remove('is-admin');
+                if (authText) authText.textContent = "Đăng nhập";
+                if (btnEdit) {
+                    btnEdit.style.display = "none";
+                    btnEdit.classList.remove('active-editing');
+                }
+                if (editBtnText) editBtnText.textContent = "Chỉnh sửa";
+
+                if (btnAuthMob) btnAuthMob.classList.remove('is-admin');
+                if (authTextMob) authTextMob.textContent = "Đăng nhập";
+                if (btnEditMob) {
+                    btnEditMob.style.display = "none";
+                    btnEditMob.classList.remove('active-editing');
+                }
+                if (editBtnTextMob) editBtnTextMob.textContent = "Chỉnh sửa";
             }
             renderCards();
             if (document.getElementById('swNotesModal') && document.getElementById('swNotesModal').classList.contains('active')) {
