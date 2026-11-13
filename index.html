@@ -2884,10 +2884,10 @@
         document.getElementById('lunar-date').textContent = getVietnameseLunarDate(new Date());
 
         async function fetchWeather() {
-            // Cố định thông tin cửa hàng Kim Chi Mobile theo tọa độ Google Maps
+            // Tọa độ vị trí Thôn Thượng Đáp, Xã Nam Sách theo Google Maps
             const lat = 20.9900;
             const lon = 106.3277;
-            const shopAddress = "Kim Chi Mobile - Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng";
+            const shopAddress = "Thôn Thượng Đáp, Xã Nam Sách, TP. Hải Phòng";
 
             try {
                 const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
