@@ -1985,9 +1985,9 @@
             const extBtn = document.getElementById('webPreviewExternalBtn');
             extBtn.href = url;
 
-            // Ẩn nút "Mở tab mới" với Testpoint và Tài khoản ngân hàng
+            // Ẩn nút "Mở tab mới" với Phần mềm, Testpoint và Tài khoản ngân hàng
             const titleUpper = (title || "").toUpperCase();
-            if (titleUpper.includes("TESTPOINT") || titleUpper.includes("NGÂN HÀNG") || titleUpper.includes("CHUYENTIEN")) {
+            if (titleUpper.includes("PHẦN MỀM") || titleUpper.includes("PHANMEM") || titleUpper.includes("TESTPOINT") || titleUpper.includes("NGÂN HÀNG") || titleUpper.includes("CHUYENTIEN")) {
                 extBtn.style.display = "none";
             } else {
                 extBtn.style.display = "inline-flex";
