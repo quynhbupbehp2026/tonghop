@@ -773,51 +773,19 @@
             box-shadow: 0 0 15px rgba(2, 132, 199, 0.5);
         }
         .tab-admin-actions {
-            display: none;
-            align-items: center;
-            gap: 3px;
-            margin-left: 6px;
-        }
-        body.is-admin .tab-admin-actions {
-            display: inline-flex;
-        }
-        .tab-action-btn {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid #334155;
-            color: #94a3b8;
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.72rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .tab-action-btn:hover {
-            transform: scale(1.1);
-        }
-        .tab-action-btn.edit-tab-btn:hover {
-            color: #fbbf24;
-            border-color: #fbbf24;
-        }
-        .tab-action-btn.del-tab-btn:hover {
-            color: #ef4444;
-            border-color: #ef4444;
+            display: none !important;
         }
         .btn-add-tab {
             background: #1e293b;
             border: 1px dashed #38bdf8;
             color: #38bdf8;
-            padding: 7px 12px;
+            padding: 8px 12px;
             border-radius: 10px;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.95rem;
             cursor: pointer;
             display: none;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
             transition: all 0.2s;
         }
         body.is-admin .btn-add-tab {
@@ -890,13 +858,7 @@
             text-overflow: ellipsis;
         }
         .tool-card-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #64748b;
-        }
-        .tool-card:hover .tool-card-actions {
-            color: #38bdf8;
+            display: none !important;
         }
         .btn-add-subtool {
             background: #10b981;
@@ -1669,6 +1631,25 @@
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeSubToolModal()">Hủy</button>
                 <button class="btn-submit" onclick="saveSubTool()">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HỘP THOẠI HÀNH ĐỘNG KHI NHẤN GIỮ (SỬA / XÓA) -->
+    <div id="actionChoiceModal" class="modal-overlay" style="z-index: 1005;">
+        <div class="modal-box" style="max-width: 360px; text-align: center;">
+            <h3 id="actionChoiceTitle" style="margin-bottom: 8px;"><i class="fa-solid fa-gear"></i> Tùy chọn</h3>
+            <p id="actionChoiceDesc" style="color: #94a3b8; font-size: 0.88rem; margin-bottom: 20px;"></p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" id="btnActionEdit" style="background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-pen"></i> Chỉnh sửa
+                </button>
+                <button type="button" id="btnActionDelete" style="background: #dc2626; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-trash-can"></i> Xóa
+                </button>
+                <button type="button" onclick="closeActionChoiceModal()" style="background: #334155; color: #cbd5e1; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 4px;">
+                    Hủy bỏ
+                </button>
             </div>
         </div>
     </div>
@@ -2683,6 +2664,70 @@
             });
         }
 
+        // --- XỬ LÝ NHẤN GIỮ HIỂN THỊ SỬA / XÓA CHO TAB & TOOL ---
+        let toolPressTimer = null;
+        let isToolLongPressTriggered = false;
+
+        function startToolPressTimer(type, index) {
+            if (!isUserAdmin) return;
+            isToolLongPressTriggered = false;
+            toolPressTimer = setTimeout(() => {
+                isToolLongPressTriggered = true;
+                openActionChoiceModal(type, index);
+                if (navigator.vibrate) navigator.vibrate(50);
+            }, 550);
+        }
+
+        function cancelToolPressTimer() {
+            if (toolPressTimer) {
+                clearTimeout(toolPressTimer);
+                toolPressTimer = null;
+            }
+        }
+
+        function openActionChoiceModal(type, index) {
+            const modal = document.getElementById('actionChoiceModal');
+            const titleEl = document.getElementById('actionChoiceTitle');
+            const descEl = document.getElementById('actionChoiceDesc');
+            const btnEdit = document.getElementById('btnActionEdit');
+            const btnDelete = document.getElementById('btnActionDelete');
+
+            if (type === 'tab') {
+                const tab = toolTabsList[index];
+                if (!tab) return;
+                titleEl.innerHTML = `<i class="fa-solid fa-folder-open"></i> Danh mục: ${escapeHtml(tab.name)}`;
+                descEl.textContent = "Bạn muốn chỉnh sửa tên / icon hay xóa danh mục này?";
+                btnEdit.onclick = () => {
+                    closeActionChoiceModal();
+                    openEditTabModal(index);
+                };
+                btnDelete.onclick = () => {
+                    closeActionChoiceModal();
+                    deleteTab(index);
+                };
+            } else if (type === 'subtool') {
+                const st = subToolsData[currentToolTab][index];
+                if (!st) return;
+                titleEl.innerHTML = `<i class="fa-solid fa-download"></i> Tool: ${escapeHtml(st.title)}`;
+                descEl.textContent = "Bạn muốn chỉnh sửa thông tin hay xóa tool này?";
+                btnEdit.onclick = () => {
+                    closeActionChoiceModal();
+                    openEditSubToolModal(index);
+                };
+                btnDelete.onclick = () => {
+                    closeActionChoiceModal();
+                    deleteSubTool(index);
+                };
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeActionChoiceModal() {
+            const modal = document.getElementById('actionChoiceModal');
+            if (modal) modal.classList.remove('active');
+        }
+
         function renderToolTabs() {
             const container = document.getElementById('toolTabsList');
             container.innerHTML = '';
@@ -2694,32 +2739,32 @@
                 const btn = document.createElement('button');
                 btn.className = `tool-tab-btn ${tab.id === currentToolTab ? 'active' : ''}`;
                 btn.innerHTML = `<i class="${tab.icon}"></i> ${escapeHtml(tab.name)}`;
-                btn.onclick = () => switchToolTab(tab.id);
-                tabItem.appendChild(btn);
+                
+                // Nhấn giữ để sửa/xóa tab (cho admin)
+                btn.onmousedown = () => startToolPressTimer('tab', tIndex);
+                btn.onmouseup = () => cancelToolPressTimer();
+                btn.onmouseleave = () => cancelToolPressTimer();
+                btn.ontouchstart = () => startToolPressTimer('tab', tIndex);
+                btn.ontouchend = () => cancelToolPressTimer();
 
-                // Nếu là Admin (và không phải trên mobile), hiện nút Sửa và Xóa Danh mục (Tab)
-                if (isUserAdmin && !isMobileDevice()) {
-                    const actions = document.createElement('div');
-                    actions.className = 'tab-admin-actions';
-                    actions.innerHTML = `
-                        <button class="tab-action-btn edit-tab-btn" onclick="openEditTabModal(${tIndex})" title="Sửa danh mục '${escapeHtml(tab.name)}'">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="tab-action-btn del-tab-btn" onclick="deleteTab(${tIndex})" title="Xóa danh mục '${escapeHtml(tab.name)}'">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    `;
-                    tabItem.appendChild(actions);
-                }
+                btn.onclick = () => {
+                    if (isToolLongPressTriggered) {
+                        isToolLongPressTriggered = false;
+                        return;
+                    }
+                    switchToolTab(tab.id);
+                };
+                tabItem.appendChild(btn);
 
                 container.appendChild(tabItem);
             });
 
-            // Nút thêm danh mục mới (dành cho Admin trên máy tính)
+            // Nút thêm danh mục mới (dành cho Admin)
             if (isUserAdmin && !isMobileDevice()) {
                 const addTabBtn = document.createElement('button');
                 addTabBtn.className = 'btn-add-tab';
-                addTabBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i> Thêm mục`;
+                addTabBtn.title = "Thêm mục mới";
+                addTabBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i>`;
                 addTabBtn.onclick = () => openAddTabModal();
                 container.appendChild(addTabBtn);
             }
@@ -2826,21 +2871,28 @@
             list.forEach((st, idx) => {
                 const item = document.createElement('div');
                 item.className = 'tool-card';
+                item.style.cursor = 'pointer';
+
+                // Sự kiện nhấn giữ cho tool
+                item.onmousedown = () => startToolPressTimer('subtool', idx);
+                item.onmouseup = () => cancelToolPressTimer();
+                item.onmouseleave = () => cancelToolPressTimer();
+                item.ontouchstart = () => startToolPressTimer('subtool', idx);
+                item.ontouchend = () => cancelToolPressTimer();
+
+                item.onclick = (e) => {
+                    if (isToolLongPressTriggered) {
+                        isToolLongPressTriggered = false;
+                        return;
+                    }
+                    window.open(st.url, '_blank');
+                };
+
                 item.innerHTML = `
-                    <div class="tool-card-left" onclick="window.open('${st.url}', '_blank')" style="cursor: pointer;">
-                        <div class="tool-card-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    <div class="tool-card-left">
+                        <div class="tool-card-icon"><i class="fa-solid fa-download"></i></div>
                         <div class="tool-card-title">${escapeHtml(st.title)}</div>
                     </div>
-                    ${(isUserAdmin && !isMobileDevice()) ? `
-                    <div class="tool-card-actions">
-                        <button class="action-icon" onclick="openEditSubToolModal(${idx})" title="Sửa" style="color: #fbbf24;">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="action-icon" onclick="deleteSubTool(${idx})" title="Xóa" style="color: #ef4444;">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                    ` : ''}
                 `;
                 container.appendChild(item);
             });
