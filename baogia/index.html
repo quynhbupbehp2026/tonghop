@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bảng Báo Giá Nhanh - Màn Hình & Pin Điện Thoại</title>
+    <!-- FIREBASE COMPAT SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
         *,
         *::before,
@@ -959,6 +962,118 @@
 
         const STORAGE_KEY = 'kimchi_baogia_data';
 
+        // --- FIREBASE FIRESTORE SYNC (ĐỒNG BỘ 2 CHIỀU REALTIME) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBLC4dPLEP84yj6vkvf--DM8u_dN9YPJEs",
+            authDomain: "bao-gia-sua-chua.firebaseapp.com",
+            projectId: "bao-gia-sua-chua",
+            storageBucket: "bao-gia-sua-chua.firebasestorage.app",
+            messagingSenderId: "775400571262",
+            appId: "1:775400571262:web:b264070746f5fbb6fbf32f"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        let isSyncingFromRemote = false;
+        let isSavingToCloud = false;
+        let saveDebounceTimer = null;
+        let hasInitializedRemote = false;
+
+        function initRealtimeSync() {
+            db.collection("quick_baogia").doc("data").onSnapshot((doc) => {
+                isSyncingFromRemote = true;
+                try {
+                    if (doc.exists) {
+                        hasInitializedRemote = true;
+                        const data = doc.data();
+                        if (data.manIphone) MAN_IPHONE_LIST = data.manIphone;
+                        if (data.pinIphone) PIN_IPHONE_LIST = data.pinIphone;
+                        if (data.samsung) SAMSUNG_LIST = data.samsung;
+                        if (data.oppo) OPPO_REALME_LIST = data.oppo;
+                        if (data.vivo) VIVO_VSMART_LIST = data.vivo;
+                        if (data.xiaomi) XIAOMI_POCO_LIST = data.xiaomi;
+                        if (data.brandTitles) BRAND_TITLES = Object.assign({}, DEFAULT_BRAND_TITLES, data.brandTitles);
+                        if (data.customColumns) CUSTOM_COLUMNS = Object.assign({
+                            manIphone: [],
+                            pinIphone: [],
+                            samsung: [],
+                            oppo: [],
+                            vivo: [],
+                            xiaomi: []
+                        }, data.customColumns);
+
+                        // Cập nhật LocalStorage dự phòng
+                        const payload = {
+                            manIphone: MAN_IPHONE_LIST,
+                            pinIphone: PIN_IPHONE_LIST,
+                            samsung: SAMSUNG_LIST,
+                            oppo: OPPO_REALME_LIST,
+                            vivo: VIVO_VSMART_LIST,
+                            xiaomi: XIAOMI_POCO_LIST,
+                            brandTitles: BRAND_TITLES,
+                            customColumns: CUSTOM_COLUMNS,
+                            updatedAt: new Date().toISOString()
+                        };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+                        // Đồng bộ nhãn tabs
+                        TABS_CONFIG.forEach(tab => {
+                            if (BRAND_TITLES[tab.id]) {
+                                tab.label = BRAND_TITLES[tab.id];
+                            }
+                        });
+
+                        renderTabs();
+                        renderTables();
+                    } else if (!hasInitializedRemote) {
+                        // Khởi tạo lần đầu lên Cloud
+                        hasInitializedRemote = true;
+                        saveAppDataToCloud();
+                    }
+                } catch (e) {
+                    console.error("Lỗi đồng bộ Realtime Báo Giá Nhanh:", e);
+                } finally {
+                    setTimeout(() => { isSyncingFromRemote = false; }, 150);
+                }
+            }, (err) => {
+                console.error("Lỗi Firestore Báo Giá Nhanh:", err);
+                isSyncingFromRemote = false;
+            });
+        }
+
+        async function saveAppDataToCloud() {
+            if (isSyncingFromRemote) return;
+            if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+
+            return new Promise((resolve) => {
+                saveDebounceTimer = setTimeout(async () => {
+                    if (isSavingToCloud) return resolve();
+                    isSavingToCloud = true;
+                    try {
+                        const payload = {
+                            manIphone: MAN_IPHONE_LIST,
+                            pinIphone: PIN_IPHONE_LIST,
+                            samsung: SAMSUNG_LIST,
+                            oppo: OPPO_REALME_LIST,
+                            vivo: VIVO_VSMART_LIST,
+                            xiaomi: XIAOMI_POCO_LIST,
+                            brandTitles: BRAND_TITLES,
+                            customColumns: CUSTOM_COLUMNS,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                        await db.collection("quick_baogia").doc("data").set(payload, { merge: true });
+                    } catch (e) {
+                        console.error("Lỗi lưu Cloud Báo Giá Nhanh:", e);
+                    } finally {
+                        isSavingToCloud = false;
+                        resolve();
+                    }
+                }, 400);
+            });
+        }
+
         const DEFAULT_BRAND_TITLES = {
             'man-iphone': 'Màn iPhone',
             'pin-iphone': 'Pin iPhone',
@@ -1035,6 +1150,7 @@
                     updatedAt: new Date().toISOString()
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                saveAppDataToCloud();
             } catch (e) {
                 console.error("Lỗi lưu localStorage:", e);
             }
@@ -1783,6 +1899,7 @@
         loadAppData();
         renderTabs();
         renderTables();
+        initRealtimeSync();
     </script>
 </body>
 
