@@ -1429,7 +1429,7 @@
             {
                 title: "PHẦN MỀM",
                 desc: "Những máy đã test FRP + VoLTE",
-                url: "https://quynhbupbehp.github.io/phanmem/",
+                url: "./phanmem/",
                 icon: "fa-solid fa-laptop-code",
                 color: "icon-blue"
             },
@@ -1553,6 +1553,12 @@
 
         function ensureLinkToolFirst(items) {
             if (!items || items.length === 0) return items;
+            // Tự động chuyển link phanmem sang thư mục nội bộ ./phanmem/
+            items.forEach(it => {
+                if (it.title === "PHẦN MỀM" && it.url && it.url.includes("quynhbupbehp.github.io/phanmem")) {
+                    it.url = "./phanmem/";
+                }
+            });
             const ltIndex = items.findIndex(it => it.title === "LINK TOOL" || it.url === "#popup-tools");
             if (ltIndex > 0) {
                 const [ltItem] = items.splice(ltIndex, 1);

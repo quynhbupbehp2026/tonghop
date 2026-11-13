@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DANH SÁCH MÁY ĐÃ TEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --border-light: #374151;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      
+      --badge-ok-bg: rgba(16, 185, 129, 0.15);
+      --badge-ok-border: rgba(16, 185, 129, 0.35);
+      --badge-ok-text: #34d399;
+
+      --badge-fail-bg: rgba(239, 68, 68, 0.15);
+      --badge-fail-border: rgba(239, 68, 68, 0.35);
+      --badge-fail-text: #ff3333;
+
+      --badge-bit-bg: #1e293b;
+      --badge-bit-text: #93c5fd;
+
+      --row-selected-bg: rgba(34, 197, 94, 0.22);
+      --row-selected-border: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 32px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #172554 50%, #0f172a 100%);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-area h1 {
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .title-area h1 .logo-badge {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .title-area p.slogan {
+      color: #facc15;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .header-right-info {
+      text-align: right;
+      z-index: 1;
+    }
+
+    .header-right-info h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .header-right-info p.services {
+      font-size: 13px;
+      font-weight: 600;
+      color: #facc15;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      .header-right-info {
+        text-align: left;
+        margin-top: 10px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.15);
+        padding-top: 12px;
+        width: 100%;
+      }
+    }
+
+    .brand-tabs-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .brand-tab {
+      background: #111827;
+      border: 1px solid var(--border-light);
+      color: #94a3b8;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: grab;
+      text-transform: uppercase;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .brand-tab:active {
+      cursor: grabbing;
+    }
+
+    .brand-tab:hover {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+
+    .brand-tab.active {
+      background: linear-gradient(135deg, #fb7185, #e11d48) !important;
+      color: #ffffff !important;
+      border-color: #fda4af !important;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4) !important;
+    }
+
+    .brand-tab.dragging {
+      opacity: 0.4;
+      border: 2px dashed #38bdf8;
+    }
+
+    .brand-tab.drag-over {
+      border-color: #38bdf8;
+      background: #1e293b;
+      transform: scale(1.05);
+    }
+
+    .btn-add-brand {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px dashed #10b981;
+      color: #34d399;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-add-brand:hover {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: #34d399;
+    }
+
+    .controls-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      flex-wrap: wrap;
+    }
+
+    .search-container-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 580px;
+      min-width: 280px;
+    }
+
+    .search-title-label {
+      color: #facc15;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 460px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #0d131f;
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      padding: 9px 36px 9px 38px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+      background: #111827;
+    }
+
+    .btn-clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .controls-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-toggle-global-pwd {
+      background: #1e293b;
+      border: 1.5px solid #facc15;
+      color: #facc15 !important;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .btn-toggle-global-pwd:hover {
+      background: #334155;
+      border-color: #fde047;
+      color: #fde047 !important;
+    }
+
+    .btn-add-new {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-add-new:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+    }
+
+    .table-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 650px;
+      overflow-y: auto;
+      overflow-x: auto;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: #3b1d5c;
+      color: #facc15 !important;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #581c87;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1a2234;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    tbody tr:hover:not(.selected-row) {
+      background-color: rgba(59, 130, 246, 0.05);
+    }
+
+    tbody tr.selected-row {
+      background-color: var(--row-selected-bg) !important;
+      outline: 2px solid var(--row-selected-border);
+      outline-offset: -2px;
+    }
+
+    td {
+      padding: 11px 16px;
+      vertical-align: middle;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .model-name {
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-code {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+      color: #ffffff !important;
+    }
+
+    tr.is-fail {
+      background-color: #000000 !important;
+    }
+
+    tr.is-fail td,
+    tr.is-fail .model-name,
+    tr.is-fail .version-code,
+    tr.is-fail .chipset-tag,
+    tr.is-fail .link-label-text,
+    tr.is-fail .password-text {
+      color: #facc15 !important;
+      font-weight: 700;
+    }
+
+    tr.is-fail .bit-tag {
+      border-color: #facc15 !important;
+      color: #facc15 !important;
+      background: #18181b !important;
+    }
+
+    tr.is-fail .status-fail {
+      background: rgba(250, 204, 21, 0.15) !important;
+      border-color: rgba(250, 204, 21, 0.4) !important;
+      color: #facc15 !important;
+    }
+
+    .bit-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--badge-bit-bg);
+      color: var(--badge-bit-text);
+      font-weight: 700;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      border: 1px solid rgba(147, 197, 253, 0.2);
+    }
+
+    .chipset-tag {
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .chipset-tag.exynos { color: #93c5fd; }
+    .chipset-tag.mtk { color: #fdba74; }
+    .chipset-tag.qualcomm { color: #86efac; }
+    .chipset-tag.spd { color: #e879f9; }
+
+    .link-cell-wrapper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .link-label-text {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-link-action {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-copy {
+      background: #1e293b;
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+    .btn-copy:hover {
+      background: #334155;
+    }
+
+    .btn-open {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .btn-open:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .password-text {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      text-transform: none;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-ok {
+      background: var(--badge-ok-bg);
+      border: 1px solid var(--badge-ok-border);
+      color: var(--badge-ok-text);
+    }
+
+    .status-fail {
+      background: var(--badge-fail-bg);
+      border: 1px solid var(--badge-fail-border);
+      color: #ff2222;
+    }
+
+    .video-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-action {
+      outline: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      text-transform: none;
+    }
+
+    .btn-edit {
+      background: #161f30;
+      color: #60a5fa;
+      border: 1px solid #2d4263;
+    }
+    .btn-edit:hover {
+      background: #1e2e4a;
+    }
+
+    .btn-delete {
+      background: #24161b;
+      color: #f87171;
+      border: 1px solid #4a2128;
+    }
+    .btn-delete:hover {
+      background: #361b22;
+    }
+
+    .btn-clone {
+      background: #1e1b4b;
+      color: #c084fc;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+    }
+    .btn-clone:hover {
+      background: #2e1065;
+      color: #ffffff;
+    }
+
+    .empty-state {
+      padding: 44px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .bottom-stats-bar {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 10px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .stats-info {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stats-info span {
+      color: #facc15;
+      font-weight: 700;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      color: #ff2222;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .col-30 {
+      flex: 0 0 calc(30% - 6px);
+      width: calc(30% - 6px);
+    }
+
+    .col-70 {
+      flex: 0 0 calc(70% - 6px);
+      width: calc(70% - 6px);
+    }
+
+    .form-group label, .form-col label {
+      display: block;
+      font-size: 12px;
+      color: #facc15;
+      margin-bottom: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #0d131f;
+      border: 1.5px solid var(--border-light);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .form-control.no-uppercase {
+      text-transform: none !important;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-save {
+      background: #2563eb;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .btn-save:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-cancel {
+      background: #1f2937;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .btn-cancel:hover {
+      background: #374151;
+      color: #fff;
+    }
+
+    #copyToast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10b981;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    #copyToast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-card">
+      <div class="title-area">
+        <h1>
+          DANH SÁCH MÁY ĐÃ TEST
+          <span class="logo-badge">QUYNH BUP BE</span>
+        </h1>
+        <p class="slogan">ĐỊA CHỈ ĐÁNG TIN CẬY CỦA MỌI MÁY TRỘM CẮP , NHẶT ĐƯỢC</p>
+      </div>
+      <div class="header-right-info">
+        <h2>TRUNG TÂM GIẢI MÃ ĐTDĐ NAM SÁCH - TP HẢI PHÒNG 2</h2>
+        <p class="services">MỞ KHÓA ICLOUD - MỞ MẠNG - NẠP TIẾNG VIỆT - FIX VOTE...</p>
+      </div>
+    </div>
+
+    <div class="brand-tabs-wrapper" id="brandTabsContainer"></div>
+
+    <div class="controls-wrapper">
+      <div class="search-container-left">
+        <span class="search-title-label">TÌM KIẾM</span>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            class="search-input" 
+            oninput="handleSearchInput()"
+            autocomplete="off"
+            placeholder="TÌM TRONG TAB HIỆN TẠI..."
+          >
+          <button id="clearSearchBtn" class="btn-clear-search" onclick="clearSearch()" title="Xóa tìm kiếm">✕</button>
+        </div>
+      </div>
+      <div class="controls-right-group">
+        <button id="globalPwdBtn" class="btn-toggle-global-pwd" onclick="toggleGlobalPasswordVisibility()">
+          👁️ HIỆN
+        </button>
+        <button class="btn-add-new" onclick="openAddModal()">
+          THÊM MỚI
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="frpTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      
+      <div id="noResults" class="empty-state">
+        KHÔNG TÌM THẤY MÁY NÀO PHÙ HỢP!
+      </div>
+    </div>
+
+    <div class="bottom-stats-bar">
+      <div class="stats-info">
+        HIỂN THỊ: <span id="visibleCount">0</span> / <span id="totalCount">0</span> DÒNG
+      </div>
+    </div>
+  </div>
+
+  <div id="copyToast">ĐÃ ĐỒNG BỘ THÀNH CÔNG!</div>
+
+  <div id="dataModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Thêm máy đã test</h3>
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+      </div>
+      
+      <div class="form-group">
+        <label>HÃNG SẢN XUẤT:</label>
+        <input type="text" id="inputBrand" class="form-control" placeholder="GÕ TÊN HÃNG (VÍ DỤ: HUAWEI, REALME...)" oninput="toggleModalFields()">
+      </div>
+
+      <div class="form-group">
+        <label>TÊN MÁY:</label>
+        <input type="text" id="inputModel" class="form-control" placeholder="VÍ DỤ: RENO 8, REDMI NOTE 12, S23...">
+      </div>
+
+      <div id="samsungFields" class="form-row" style="display: none;">
+        <div class="form-col col-30">
+          <label>BIT:</label>
+          <input type="text" id="inputBit" class="form-control" placeholder="1, 5, E...">
+        </div>
+        <div class="form-col col-70">
+          <label>VER MÁY:</label>
+          <input type="text" id="inputVer" class="form-control" placeholder="MÃ PHIÊN BẢN PHẦN MỀM">
+        </div>
+      </div>
+
+      <div id="nonSamsungFields" class="form-group">
+        <label>LINK TẢI FILE:</label>
+        <input type="text" id="inputLink" class="form-control no-uppercase" placeholder="Dán link tải file">
+      </div>
+
+      <div id="samsungChipRow" class="form-row" style="display: none;">
+        <div class="form-col col-70">
+          <label>CHIPSET:</label>
+          <select id="inputChip" class="form-control">
+            <option value="EXYNOS">EXYNOS</option>
+            <option value="MTK">MTK</option>
+            <option value="QUALCOMM">QUALCOMM</option>
+            <option value="SPD">SPD</option>
+          </select>
+        </div>
+        <div class="form-col col-30">
+          <label>ĐÃ TEST:</label>
+          <select id="inputStatus" class="form-control">
+            <option value="OK">OK</option>
+            <option value="SỊT">SỊT</option>
+            <option value="-">-</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="nonSamsungPassRow" class="form-row">
+        <div class="form-col col-70">
+          <label>MK / TOOL:</label>
+          <input type="text" id="inputPassword" class="form-control no-uppercase" placeholder="Mật khẩu hoặc tool (nếu có)">
+        </div>
+        <div class="form-col col-30">
+          <label>ĐÃ TEST:</label>
+          <select id="inputStatusNonSam" class="form-control">
+            <option value="OK">OK</option>
+            <option value="SỊT">SỊT</option>
+            <option value="-">-</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 12px;">
+        <label>GHI CHÚ (NỘI BỘ):</label>
+        <input type="text" id="inputNote" class="form-control no-uppercase" placeholder="Nhập ghi chú riêng cho máy này...">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">HỦY</button>
+        <button class="btn-save" onclick="handleSaveData()">LƯU LẠI</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = "https://frp-database-default-rtdb.firebaseio.com"; 
+
+    const INITIAL_SAMPLES = [
+      { id: "1", brand: "SAMSUNG", model: "M336K", bit: "E", ver: "M336KKSSEGZB2", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "2", brand: "SAMSUNG", model: "A346E", bit: "E", ver: "A346EXXSEEZC7", chip: "MTK", status: "SỊT", link: "", password: "", note: "" },
+      { id: "3", brand: "SAMSUNG", model: "A165N", bit: "5", ver: "A165NKSS5CZA1", chip: "MTK", status: "OK", link: "", password: "", note: "" },
+      { id: "4", brand: "SAMSUNG", model: "M325FV", bit: "C", ver: "M325FVXXSCDYD2", chip: "MTK", status: "SỊT", link: "", password: "", note: "" },
+      { id: "5", brand: "SAMSUNG", model: "A165F", bit: "A", ver: "A165FXXSADZF2", chip: "MTK", status: "SỊT", link: "", password: "", note: "" },
+      { id: "6", brand: "SAMSUNG", model: "A076B", bit: "4", ver: "https://www.youtube.com/watch?v=uzVnNHNyhPY", chip: "MTK", status: "OK", isLink: true, link: "", password: "", note: "" },
+      { id: "7", brand: "SAMSUNG", model: "A176B", bit: "5", ver: "A176BXXS5BZBE", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "8", brand: "SAMSUNG", model: "A27 - A37 - A57", bit: "ALL", ver: "VER NÀO CŨNG SỊT", chip: "EXYNOS", status: "SỊT", link: "", password: "", note: "" },
+      { id: "9", brand: "SAMSUNG", model: "A135F", bit: "5", ver: "U6 TRỞ LÊN OK", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "10", brand: "SAMSUNG", model: "A546E", bit: "C", ver: "A546EXXUCDYDB (CAO HƠN MỰC SAM)", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "11", brand: "SAMSUNG", model: "G998B", bit: "J", ver: "G998BXXSJHZA6", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "12", brand: "SAMSUNG", model: "A266B", bit: "9", ver: "A266BXXS9BZD4 (BIT B SỊT)", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "13", brand: "SAMSUNG", model: "A047F", bit: "F", ver: "-", chip: "-", status: "OK", link: "", password: "", note: "" },
+      { id: "14", brand: "SAMSUNG", model: "A566B", bit: "A", ver: "A566BXXSABZD2", chip: "1580 (LỖI WIPE)", status: "OK", link: "", password: "", note: "" },
+      { id: "15", brand: "SAMSUNG", model: "A145F", bit: "E", ver: "A145FXXSEDZF1", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "16", brand: "SAMSUNG", model: "A536B", bit: "M", ver: "A536BXXSMGZE1 (1UI8)", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "17", brand: "SAMSUNG", model: "G985F", bit: "S", ver: "G985FXXSNHYB", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "18", brand: "SAMSUNG", model: "A175F", bit: "3", ver: "U3 ĐỖ LẠI OK - CAO HƠN BỎ", chip: "MTK", status: "-", link: "", password: "", note: "" },
+      { id: "19", brand: "SAMSUNG", model: "S926N", bit: "-", ver: "-", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "20", brand: "SAMSUNG", model: "S731B", bit: "9", ver: "-", chip: "EXYNOS", status: "OK", link: "", password: "", note: "" },
+      { id: "21", brand: "SAMSUNG", model: "A366N", bit: "-", ver: "QUALCOMM", chip: "QUALCOMM", status: "-", link: "", password: "", note: "" }
+    ];
+
+    let deviceList = [];
+    let activeBrand = 'VOLTE';
+    let brandOrder = ['SAMSUNG', 'VOLTE', 'FIX BANK', 'OPPO', 'VIVO', 'XIAOMI', 'ZTE'];
+    let editTargetId = null;
+    let globalPasswordVisible = false;
+    let draggedBrand = null;
+
+    async function fetchOnlineData() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/devices.json`);
+        let data = await res.json();
+        
+        if (data && Array.isArray(data)) {
+          deviceList = data;
+        } else if (data && typeof data === 'object') {
+          deviceList = Object.values(data);
+        } else {
+          deviceList = [...INITIAL_SAMPLES];
+          await syncOnlineData();
+        }
+
+        let hasVolte = deviceList.some(item => (item.brand || '').toUpperCase().trim() === 'VOLTE');
+        let oppoItems = deviceList.filter(item => (item.brand || '').toUpperCase().trim() === 'OPPO');
+        
+        if (!hasVolte && oppoItems.length > 0) {
+          oppoItems.forEach(item => {
+            deviceList.push({
+              ...item,
+              id: 'volte_' + item.id + '_' + Date.now(),
+              brand: 'VOLTE'
+            });
+          });
+          await syncOnlineData();
+        }
+
+        const savedOrder = localStorage.getItem('brandOrder');
+        if (savedOrder) {
+          try { brandOrder = JSON.parse(savedOrder); } catch(e){}
+        }
+      } catch (err) {
+        console.error("Lỗi kết nối Firebase:", err);
+        deviceList = [...INITIAL_SAMPLES];
+      }
+      renderBrandTabs();
+      renderTable();
+    }
+
+    async function syncOnlineData() {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/devices.json`, {
+          method: 'PUT',
+          body: JSON.stringify(deviceList),
+          headers: { 'Content-Type': 'application/json' }
+        });
+        showToast("ĐÃ ĐỒNG BỘ THÀNH CÔNG!");
+      } catch (err) {
+        alert("Lỗi khi đồng bộ lên máy chủ: " + err.message);
+      }
+    }
+
+    function getAvailableBrands() {
+      const set = new Set(brandOrder);
+      deviceList.forEach(item => {
+        if (item.brand) {
+          let b = item.brand.toUpperCase().trim();
+          set.add(b);
+        }
+      });
+      return Array.from(set);
+    }
+
+    function renderBrandTabs() {
+      const container = document.getElementById('brandTabsContainer');
+      const brands = getAvailableBrands();
+      
+      if (!brands.includes(activeBrand) && brands.length > 0) {
+        activeBrand = brands[0];
+      }
+
+      let html = '';
+      brands.forEach(b => {
+        const isActive = (b === activeBrand) ? 'active' : '';
+        html += `
+          <button class="brand-tab ${isActive}" 
+                  draggable="true" 
+                  ondragstart="handleDragStart(event, '${b}')" 
+                  ondragover="handleDragOver(event)" 
+                  ondragenter="handleDragEnter(event, '${b}')" 
+                  ondragleave="handleDragLeave(event)" 
+                  ondrop="handleDrop(event, '${b}')" 
+                  ondragend="handleDragEnd(event)"
+                  onclick="setBrandFilter('${b}', this)">
+            ${b}
+          </button>
+        `;
+      });
+
+      html += `<button class="btn-add-brand" onclick="addNewBrandPrompt()" title="Thêm hãng mới">+</button>`;
+      container.innerHTML = html;
+    }
+
+    function handleDragStart(e, brand) {
+      draggedBrand = brand;
+      e.target.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleDragEnter(e, brand) {
+      e.preventDefault();
+      if (brand !== draggedBrand) {
+        e.currentTarget.classList.add('drag-over');
+      }
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, targetBrand) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!draggedBrand || draggedBrand === targetBrand) return;
+
+      let brands = getAvailableBrands();
+      const fromIdx = brands.indexOf(draggedBrand);
+      const toIdx = brands.indexOf(targetBrand);
+
+      if (fromIdx > -1 && toIdx > -1) {
+        brands.splice(fromIdx, 1);
+        brands.splice(toIdx, 0, draggedBrand);
+        brandOrder = brands;
+        localStorage.setItem('brandOrder', JSON.stringify(brandOrder));
+        renderBrandTabs();
+      }
+    }
+
+    function handleDragEnd(e) {
+      draggedBrand = null;
+      document.querySelectorAll('.brand-tab').forEach(el => {
+        el.classList.remove('dragging', 'drag-over');
+      });
+    }
+
+    function addNewBrandPrompt() {
+      let newBrand = prompt("NHẬP TÊN HÃNG MỚI (VÍ DỤ: REALME, HUAWEI, ZTE...):");
+      if (!newBrand) return;
+      newBrand = newBrand.trim().toUpperCase();
+      if (!newBrand) return;
+
+      if (!brandOrder.includes(newBrand)) {
+        brandOrder.push(newBrand);
+        localStorage.setItem('brandOrder', JSON.stringify(brandOrder));
+      }
+
+      activeBrand = newBrand;
+      renderBrandTabs();
+      renderTable();
+      openAddModal();
+      document.getElementById('inputBrand').value = newBrand;
+      toggleModalFields();
+    }
+
+    function isSamsungBrand(brand) {
+      return (brand || '').toUpperCase().includes('SAMSUNG');
+    }
+
+    function renderTableHeader() {
+      const thead = document.getElementById('tableHead');
+      const globalBtn = document.getElementById('globalPwdBtn');
+      if (globalBtn) {
+        globalBtn.style.display = isSamsungBrand(activeBrand) ? 'none' : 'inline-flex';
+      }
+
+      if (isSamsungBrand(activeBrand)) {
+        thead.innerHTML = `
+          <tr>
+            <th style="width: 15%;">TÊN MÁY</th>
+            <th style="width: 8%; text-align: center;">BIT</th>
+            <th style="width: 35%;">VER MÁY</th>
+            <th style="width: 17%;">CHIPSET</th>
+            <th style="width: 11%; text-align: center;">ĐÃ TEST</th>
+            <th style="width: 14%; text-align: center;">THAO TÁC</th>
+          </tr>
+        `;
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th style="width: 35%; text-align: center;">TÊN MÁY</th>
+            <th style="white-space: nowrap; width: 25%; text-align: center;">LINK</th>
+            <th style="white-space: nowrap; width: 16%; text-align: center;">MK / TOOL</th>
+            <th style="white-space: nowrap; width: 10%; text-align: center;">ĐÃ TEST</th>
+            <th style="white-space: nowrap; width: 14%; text-align: center;">THAO TÁC</th>
+          </tr>
+        `;
+      }
+    }
+
+    function toggleGlobalPasswordVisibility() {
+      globalPasswordVisible = !globalPasswordVisible;
+      const btn = document.getElementById('globalPwdBtn');
+      if (globalPasswordVisible) {
+        btn.innerHTML = '👁️‍🗨️ ẨN';
+        btn.style.borderColor = '#38bdf8';
+        btn.style.color = '#38bdf8';
+      } else {
+        btn.innerHTML = '👁️ HIỆN';
+        btn.style.borderColor = '#facc15';
+        btn.style.color = '#facc15';
+      }
+      renderTable();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTable() {
+      renderTableHeader();
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      deviceList.forEach(item => {
+        const itemBrand = (item.brand || '').toUpperCase().trim();
+        if (itemBrand !== activeBrand) return;
+
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-id', item.id);
+        tr.setAttribute('data-brand', itemBrand);
+        
+        const isFail = item.status && (item.status.includes('SỊT') || item.status.includes('SIT'));
+        if (isFail) tr.classList.add('is-fail');
+
+        tr.setAttribute('onclick', 'selectRow(this, event)');
+
+        let statusHtml = '-';
+        if (item.status === 'OK') statusHtml = '<span class="status-badge status-ok">OK</span>';
+        else if (isFail) statusHtml = '<span class="status-badge status-fail">SỊT</span>';
+
+        const safeModel = escapeHtml(item.model || '-');
+        const rawUrl = item.link || item.ver || '';
+        const isSam = isSamsungBrand(itemBrand);
+
+        if (isSam) {
+          let chipClass = 'exynos';
+          const upperChip = (item.chip || '').toUpperCase();
+          if (upperChip.includes('MTK')) chipClass = 'mtk';
+          else if (upperChip.includes('QUALCOMM')) chipClass = 'qualcomm';
+          else if (upperChip.includes('SPD')) chipClass = 'spd';
+
+          let verContent = escapeHtml(item.ver || '-');
+          if (item.isLink || (item.ver && item.ver.startsWith('http'))) {
+            verContent = `<a class="video-link" href="${escapeHtml(item.ver)}" target="_blank" rel="noopener">▶ XEM VIDEO HD</a>`;
+          }
+
+          tr.innerHTML = `
+            <td class="model-name">${safeModel}</td>
+            <td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.bit || '-')}</span></td>
+            <td class="version-code">${verContent}</td>
+            <td><span class="chipset-tag ${chipClass}">${escapeHtml(item.chip || '-')}</span></td>
+            <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">
+              <div class="actions-group">
+                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)"><span>📑</span> Nhân bản</button>
+                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)"><span>✏️</span> Sửa</button>
+                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)"><span>🗑️</span> Xóa</button>
+              </div>
+            </td>
+          `;
+        } else {
+          let linkCellHtml = `
+            <div class="link-cell-wrapper">
+              <span class="link-label-text">LINK TẢI FILE</span>
+              <button class="btn-link-action btn-copy" onclick="copyFileLink('${encodeURIComponent(rawUrl)}', event)">📋 SAO CHÉP</button>
+              <button class="btn-link-action btn-open" onclick="openFileLink('${encodeURIComponent(rawUrl)}', event)">🌐 MỞ WEB</button>
+            </div>
+          `;
+
+          const rawPwd = item.password || '-';
+          let displayPwd = '-';
+          if (rawPwd !== '-') {
+            displayPwd = globalPasswordVisible ? escapeHtml(rawPwd) : '••••••••';
+          }
+          
+          let pwdCellHtml = `<span class="password-text">${displayPwd}</span>`;
+
+          tr.innerHTML = `
+            <td style="text-align: center;"><span class="model-name" style="justify-content: center; width: 100%;">${safeModel}</span></td>
+            <td style="text-align: center;">${linkCellHtml}</td>
+            <td style="text-align: center;">${pwdCellHtml}</td>
+            <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">
+              <div class="actions-group">
+                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)"><span>📑</span> Nhân bản</button>
+                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)"><span>✏️</span> Sửa</button>
+                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)"><span>🗑️</span> Xóa</button>
+              </div>
+            </td>
+          `;
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      applyFilter();
+    }
+
+    function copyFileLink(encodedUrl, event) {
+      if (event) event.stopPropagation();
+      const url = decodeURIComponent(encodedUrl);
+      if (!url || url === '-') return showToast("CHƯA CÓ LINK!");
+      navigator.clipboard.writeText(url).then(() => showToast("ĐÃ SAO CHÉP!"));
+    }
+
+    function openFileLink(encodedUrl, event) {
+      if (event) event.stopPropagation();
+      const url = decodeURIComponent(encodedUrl);
+      if (!url || url === '-') return showToast("CHƯA CÓ LINK!");
+      window.open(url.startsWith('http') ? url : ('https://' + url), '_blank');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copyToast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function selectRow(tr, event) {
+      if (event && (event.target.closest('.btn-action') || event.target.closest('a') || event.target.closest('.btn-link-action'))) return;
+      document.querySelectorAll('#tableBody tr').forEach(r => r.classList.remove('selected-row'));
+      tr.classList.add('selected-row');
+    }
+
+    function setBrandFilter(brand, btn) {
+      activeBrand = brand;
+      document.querySelectorAll('.brand-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderTable();
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById('searchInput');
+      const hasText = input.value.trim().length > 0;
+      document.getElementById('clearSearchBtn').style.display = hasText ? 'flex' : 'none';
+      applyFilter();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      input.focus();
+      applyFilter();
+    }
+
+    function openCloneModalById(id, event) {
+      if (event) event.stopPropagation();
+      const item = deviceList.find(d => d.id === id);
+      if (!item) return;
+
+      editTargetId = null;
+      document.getElementById('modalTitle').innerHTML = 'Nhân bản máy đã test';
+      document.getElementById('inputBrand').value = item.brand || activeBrand;
+      document.getElementById('inputModel').value = item.model ? (item.model + ' (BẢN SAO)') : '';
+      document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
+      document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
+      document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
+      document.getElementById('inputNote').value = item.note || '';
+
+      const upperChip = (item.chip || '').toUpperCase();
+      const chipSelect = document.getElementById('inputChip');
+      if (upperChip.includes('QUALCOMM')) chipSelect.value = 'QUALCOMM';
+      else if (upperChip.includes('MTK')) chipSelect.value = 'MTK';
+      else if (upperChip.includes('SPD')) chipSelect.value = 'SPD';
+      else chipSelect.value = 'EXYNOS';
+
+      const statusVal = (item.status && (item.status.includes('SỊT') || item.status.includes('SIT'))) ? 'SỊT' : (item.status === 'OK' ? 'OK' : '-');
+      document.getElementById('inputStatus').value = statusVal;
+      document.getElementById('inputStatusNonSam').value = statusVal;
+
+      toggleModalFields();
+      document.getElementById('dataModal').style.display = 'flex';
+    }
+
+    function applyFilter() {
+      const filter = document.getElementById('searchInput').value.toUpperCase().trim();
+      const rows = document.querySelectorAll('#tableBody tr');
+      let visible = 0;
+      let totalCurrentTab = 0;
+
+      rows.forEach(row => {
+        const rowBrand = row.getAttribute('data-brand') || '';
+        if (rowBrand !== activeBrand) {
+          row.style.display = 'none';
+          return;
+        }
+
+        totalCurrentTab++;
+        const modelTd = row.getElementsByTagName('td')[0];
+        const modelText = modelTd ? (modelTd.textContent || modelTd.innerText).toUpperCase() : '';
+
+        let matchSearch = (filter.length === 0) ? true : (modelText.indexOf(filter) > -1);
+
+        if (matchSearch) {
+          row.style.display = '';
+          visible++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      document.getElementById('visibleCount').textContent = visible;
+      document.getElementById('totalCount').textContent = totalCurrentTab;
+      document.getElementById('noResults').style.display = (visible === 0 && totalCurrentTab > 0) ? 'block' : 'none';
+    }
+
+    async function deleteRowById(id, event) {
+      if (event) event.stopPropagation();
+      const item = deviceList.find(d => d.id === id);
+      if (confirm(`XÓA DÒNG MÁY "${item ? item.model : ''}"?`)) {
+        deviceList = deviceList.filter(d => d.id !== id);
+        renderBrandTabs();
+        renderTable();
+        await syncOnlineData();
+      }
+    }
+
+    function toggleModalFields() {
+      const brand = document.getElementById('inputBrand').value;
+      const isSam = isSamsungBrand(brand);
+      document.getElementById('samsungFields').style.display = isSam ? 'flex' : 'none';
+      document.getElementById('nonSamsungFields').style.display = isSam ? 'none' : 'block';
+      document.getElementById('samsungChipRow').style.display = isSam ? 'flex' : 'none';
+      document.getElementById('nonSamsungPassRow').style.display = isSam ? 'none' : 'flex';
+    }
+
+    function openAddModal() {
+      editTargetId = null;
+      document.getElementById('modalTitle').innerHTML = 'Thêm máy đã test';
+      document.getElementById('inputBrand').value = activeBrand || 'VOLTE';
+      document.getElementById('inputModel').value = '';
+      document.getElementById('inputBit').value = '';
+      document.getElementById('inputVer').value = '';
+      document.getElementById('inputLink').value = '';
+      document.getElementById('inputPassword').value = '';
+      document.getElementById('inputNote').value = '';
+      document.getElementById('inputChip').value = 'EXYNOS';
+      document.getElementById('inputStatus').value = 'OK';
+      document.getElementById('inputStatusNonSam').value = 'OK';
+      toggleModalFields();
+      document.getElementById('dataModal').style.display = 'flex';
+    }
+
+    function openEditModalById(id, event) {
+      if (event) event.stopPropagation();
+      const item = deviceList.find(d => d.id === id);
+      if (!item) return;
+
+      editTargetId = id;
+      document.getElementById('modalTitle').innerHTML = 'CHỈNH SỬA THÔNG TIN';
+      document.getElementById('inputBrand').value = item.brand || activeBrand;
+      document.getElementById('inputModel').value = item.model || '';
+      document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
+      document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
+      document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
+      document.getElementById('inputNote').value = item.note || '';
+      
+      const upperChip = (item.chip || '').toUpperCase();
+      const chipSelect = document.getElementById('inputChip');
+      if (upperChip.includes('QUALCOMM')) chipSelect.value = 'QUALCOMM';
+      else if (upperChip.includes('MTK')) chipSelect.value = 'MTK';
+      else if (upperChip.includes('SPD')) chipSelect.value = 'SPD';
+      else chipSelect.value = 'EXYNOS';
+
+      const statusVal = (item.status && (item.status.includes('SỊT') || item.status.includes('SIT'))) ? 'SỊT' : (item.status === 'OK' ? 'OK' : '-');
+      document.getElementById('inputStatus').value = statusVal;
+      document.getElementById('inputStatusNonSam').value = statusVal;
+
+      toggleModalFields();
+      document.getElementById('dataModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('dataModal').style.display = 'none';
+      editTargetId = null;
+    }
+
+    async function handleSaveData() {
+      const brand = document.getElementById('inputBrand').value.toUpperCase().trim() || 'KHÁC';
+      const model = (document.getElementById('inputModel').value.trim() || 'CHƯA ĐẶT TÊN').toUpperCase();
+      const bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
+      const ver = (document.getElementById('inputVer').value.trim() || '-').toUpperCase();
+      const link = document.getElementById('inputLink').value.trim();
+      const password = document.getElementById('inputPassword').value.trim() || '-';
+      const note = document.getElementById('inputNote').value.trim();
+      const chip = document.getElementById('inputChip').value.toUpperCase();
+      const status = isSamsungBrand(brand) ? 
+        document.getElementById('inputStatus').value.toUpperCase() : 
+        document.getElementById('inputStatusNonSam').value.toUpperCase();
+
+      if (!brandOrder.includes(brand)) {
+        brandOrder.push(brand);
+        localStorage.setItem('brandOrder', JSON.stringify(brandOrder));
+      }
+
+      if (editTargetId) {
+        const index = deviceList.findIndex(d => d.id === editTargetId);
+        if (index !== -1) {
+          deviceList[index] = {
+            ...deviceList[index],
+            brand,
+            model,
+            bit: isSamsungBrand(brand) ? bit : '-',
+            ver: isSamsungBrand(brand) ? ver : (link || '-'),
+            link: !isSamsungBrand(brand) ? link : (deviceList[index].link || ''),
+            password: !isSamsungBrand(brand) ? password : '-',
+            note,
+            chip: isSamsungBrand(brand) ? chip : '-',
+            status
+          };
+        }
+      } else {
+        const newItem = {
+          id: Date.now().toString(),
+          brand,
+          model,
+          bit: isSamsungBrand(brand) ? bit : '-',
+          ver: isSamsungBrand(brand) ? ver : (link || '-'),
+          link: !isSamsungBrand(brand) ? link : '',
+          password: !isSamsungBrand(brand) ? password : '-',
+          note,
+          chip: isSamsungBrand(brand) ? chip : '-',
+          status
+        };
+        deviceList.unshift(newItem);
+      }
+
+      activeBrand = brand;
+      closeModal();
+      renderBrandTabs();
+      renderTable();
+      await syncOnlineData();
+    }
+
+    window.onclick = function(event) {
+      if (event.target === document.getElementById('dataModal')) closeModal();
+    };
+
+    fetchOnlineData();
+  </script>
+</body>
+</html>
