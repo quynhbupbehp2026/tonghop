@@ -737,8 +737,8 @@
             { id: 'pin-iphone', label: 'Pin iPhone' },
             { id: 'samsung', label: 'Samsung' },
             { id: 'oppo-realme', label: 'OPPO - Realme' },
-            { id: 'vivo-vsmart', label: 'Vivo - Vsmart' },
-            { id: 'xiaomi-poco', label: 'MI' }
+            { id: 'xiaomi-poco', label: 'MI' },
+            { id: 'vivo-vsmart', label: 'Vivo - Vsmart' }
         ];
 
         const MAN_IPHONE_DATA = [
@@ -1696,20 +1696,20 @@
                     datasetKey: 'oppo'
                 }),
                 renderBrandTable({
+                    titleKey: 'xiaomi-poco',
+                    defaultTitle: 'MI',
+                    subtitle: '',
+                    prefixName: 'Màn Xiaomi',
+                    rows: xiaomi,
+                    datasetKey: 'xiaomi'
+                }),
+                renderBrandTable({
                     titleKey: 'vivo-vsmart',
                     defaultTitle: 'VIVO - VSMART',
                     subtitle: '',
                     prefixName: 'Màn Vivo',
                     rows: vivo,
                     datasetKey: 'vivo'
-                }),
-                renderBrandTable({
-                    titleKey: 'xiaomi-poco',
-                    defaultTitle: 'XIAOMI - POCO',
-                    subtitle: '',
-                    prefixName: 'Màn Xiaomi',
-                    rows: xiaomi,
-                    datasetKey: 'xiaomi'
                 })
             ].filter(Boolean);
 
