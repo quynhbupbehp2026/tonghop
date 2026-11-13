@@ -1895,16 +1895,14 @@
             if (!items || items.length === 0) return items;
             // Tự động chuyển link phanmem, testpoint và baogia sang thư mục nội bộ
             items.forEach(it => {
-                if (it.title === "PHẦN MỀM" && it.url && it.url.includes("quynhbupbehp.github.io/phanmem")) {
+                if (it.title === "PHẦN MỀM" && it.url && (it.url.includes("quynhbupbehp.github.io/phanmem") || it.url === "./phanmem/")) {
                     it.url = "./phanmem/";
                 }
-                if (it.title === "TESTPOINT" && it.url && it.url.includes("testpoint")) {
+                if (it.title === "TESTPOINT" && it.url && (it.url.includes("testpoint") || it.url === "./testpoint/")) {
                     it.url = "./testpoint/";
                 }
                 if ((it.title || '').toUpperCase().includes("BÁO GIÁ") || (it.title || '').toUpperCase().includes("BAO GIA")) {
-                    if (it.url && it.url.includes("quynhbupbehp.github.io/baogia")) {
-                        it.url = "./baogia/";
-                    }
+                    it.url = "./baogia/";
                 }
             });
             const ltIndex = items.findIndex(it => it.title === "LINK TOOL" || it.url === "#popup-tools");
