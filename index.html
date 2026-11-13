@@ -1975,7 +1975,17 @@
         // Hàm xử lý Popup xem nhanh trang web
         function openWebPreview(url, title) {
             document.getElementById('webPreviewTitle').innerHTML = `<i class="fa-solid fa-window-maximize" style="color: #38bdf8;"></i> ${escapeHtml(title)}`;
-            document.getElementById('webPreviewExternalBtn').href = url;
+            
+            const extBtn = document.getElementById('webPreviewExternalBtn');
+            extBtn.href = url;
+
+            // Ẩn nút "Mở tab mới" với Testpoint và Tài khoản ngân hàng
+            const titleUpper = (title || "").toUpperCase();
+            if (titleUpper.includes("TESTPOINT") || titleUpper.includes("NGÂN HÀNG") || titleUpper.includes("CHUYENTIEN")) {
+                extBtn.style.display = "none";
+            } else {
+                extBtn.style.display = "inline-flex";
+            }
             
             const iframe = document.getElementById('webPreviewIframe');
             iframe.src = url;
