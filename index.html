@@ -1044,14 +1044,11 @@
         }
         .sw-link-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
             overflow-y: auto;
             padding-right: 4px;
             max-height: calc(85vh - 120px);
-        }
-        @media (max-width: 900px) {
-            .sw-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 600px) {
             .sw-link-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1431,8 +1428,8 @@
     </div>
 
     <!-- POPUP MODAL: LINK WEB (CHECK ICLOUD - MÁY LOCK) -->
-    <div id="swNotesModal" class="sw-link-modal-overlay" onclick="if(event.target === this) closeSwNotesModal()">
-        <div class="sw-link-modal-box" onclick="event.stopPropagation()">
+    <div id="swNotesModal" class="sw-link-modal-overlay">
+        <div class="sw-link-modal-box">
             <!-- Thanh tiêu đề & Công cụ chuẩn theo ảnh -->
             <div class="sw-link-header">
                 <div class="sw-link-header-title">
