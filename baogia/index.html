@@ -934,7 +934,6 @@
             { model: 'Note 7', price: '450' },
             { model: 'Note 8', price: '450' },
             { model: 'Note 8 PRO', price: '450' },
-            { model: 'Redmi 10 5G', price: '' },
             { model: 'Note 9S - Note 9 Pro', price: '450' },
             { model: 'Redmi 12', price: '450' },
             { model: 'Poco C65 (Cáp L) - Redmi 13C', price: '450' },
@@ -1261,10 +1260,17 @@
                     else if (datasetKey === 'xiaomi') list = XIAOMI_POCO_LIST;
 
                     if (list && list[rowIndex]) {
-                        list[rowIndex].model = newModel.trim();
+                        const trimmedNewModel = newModel.trim();
+                        // Chặn trùng tên máy (ngoại trừ chính dòng đang sửa)
+                        const isDuplicate = list.some((r, idx) => idx !== rowIndex && r.model.trim().toLowerCase() === trimmedNewModel.toLowerCase());
+                        if (isDuplicate) {
+                            alert(`Lỗi: Tên máy "${trimmedNewModel}" đã tồn tại trong bảng! Vui lòng không đặt trùng tên.`);
+                            return;
+                        }
+                        list[rowIndex].model = trimmedNewModel;
                         saveAppData();
                         renderTables();
-                        showToast(`Đã đổi tên máy: ${newModel.trim()}`);
+                        showToast(`Đã đổi tên máy: ${trimmedNewModel}`);
                     }
                 }
                 return;
@@ -1289,6 +1295,13 @@
             if (!modelName || !modelName.trim()) return;
 
             const trimmedModel = modelName.trim();
+
+            // Chặn trùng tên máy khi thêm mới
+            const isDuplicate = list.some(r => r.model.trim().toLowerCase() === trimmedModel.toLowerCase());
+            if (isDuplicate) {
+                alert(`Lỗi: Tên máy "${trimmedModel}" đã tồn tại trong bảng! Vui lòng không đặt trùng tên.`);
+                return;
+            }
 
             if (datasetKey === 'manIphone') {
                 const zin = prompt(`Nhập giá Zin cho ${trimmedModel}: (hoặc để trống)`, '') || '';
