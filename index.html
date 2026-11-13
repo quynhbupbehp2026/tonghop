@@ -1269,7 +1269,7 @@
             .header-top-actions {
                 display: none !important; /* Ẩn nhóm nút trên đầu khi ở mobile */
             }
-            <!-- TRÊN MOBILE VÔ HIỆU HÓA HOÀN TOÀN TÍNH NĂNG CHỈNH SỬA -->
+            /* TRÊN MOBILE VÔ HIỆU HÓA HOÀN TOÀN TÍNH NĂNG CHỈNH SỬA */
             .admin-controls {
                 display: none !important;
             }
@@ -2424,12 +2424,14 @@
                             <button type="button" class="sw-link-icon-btn copy-btn" onclick="copySingleSwNote('${item.id}')" title="Sao chép link web">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
+                            ${(isUserAdmin && !isMobileDevice()) ? `
                             <button type="button" class="sw-link-icon-btn sw-btn-edit" onclick="editSwNote('${item.id}')" title="Sửa link web">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="sw-link-icon-btn sw-btn-del" onclick="deleteSwNote('${item.id}', event)" title="Xóa liên kết">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
+                            ` : ''}
                         </div>
                     </div>
                 `;
@@ -2640,12 +2642,14 @@
                             <button type="button" class="sw-link-icon-btn copy-btn" onclick="copySingleRomHang('${item.id}')" title="Sao chép link web">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
+                            ${(isUserAdmin && !isMobileDevice()) ? `
                             <button type="button" class="sw-link-icon-btn sw-btn-edit" onclick="editRomHang('${item.id}')" title="Sửa link rom">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="sw-link-icon-btn sw-btn-del" onclick="deleteRomHang('${item.id}', event)" title="Xóa liên kết">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
+                            ` : ''}
                         </div>
                     </div>
                 `;
@@ -2684,8 +2688,8 @@
                 btn.onclick = () => switchToolTab(tab.id);
                 tabItem.appendChild(btn);
 
-                // Nếu là Admin, hiện nút Sửa và Xóa Danh mục (Tab)
-                if (isUserAdmin) {
+                // Nếu là Admin (và không phải trên mobile), hiện nút Sửa và Xóa Danh mục (Tab)
+                if (isUserAdmin && !isMobileDevice()) {
                     const actions = document.createElement('div');
                     actions.className = 'tab-admin-actions';
                     actions.innerHTML = `
@@ -2702,8 +2706,8 @@
                 container.appendChild(tabItem);
             });
 
-            // Nút thêm danh mục mới (dành cho Admin)
-            if (isUserAdmin) {
+            // Nút thêm danh mục mới (dành cho Admin trên máy tính)
+            if (isUserAdmin && !isMobileDevice()) {
                 const addTabBtn = document.createElement('button');
                 addTabBtn.className = 'btn-add-tab';
                 addTabBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i> Thêm mục`;
@@ -2818,7 +2822,7 @@
                         <div class="tool-card-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
                         <div class="tool-card-title">${escapeHtml(st.title)}</div>
                     </div>
-                    ${isUserAdmin ? `
+                    ${(isUserAdmin && !isMobileDevice()) ? `
                     <div class="tool-card-actions">
                         <button class="action-icon" onclick="openEditSubToolModal(${idx})" title="Sửa" style="color: #fbbf24;">
                             <i class="fa-solid fa-pen"></i>
@@ -3018,6 +3022,7 @@
                             <i class="fa-regular fa-copy"></i>
                         </button>
                         ` : ''}
+                        ${(isUserAdmin && !isMobileDevice()) ? `
                         <div class="admin-controls">
                             <button class="admin-btn edit-btn" onclick="openEditModal(${index})" title="Chỉnh sửa">
                                 <i class="fa-solid fa-pen"></i>
@@ -3026,6 +3031,7 @@
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
+                        ` : ''}
                     </div>
                 `;
                 container.appendChild(card);
