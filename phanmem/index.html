@@ -300,17 +300,17 @@
       background: #1e293b;
       border: 1.5px solid #facc15;
       color: #facc15 !important;
-      padding: 10px 18px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
       border-radius: 8px;
-      font-size: 14.5px;
-      font-weight: 700;
+      font-size: 18px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
       transition: all 0.2s ease;
       white-space: nowrap;
-      text-transform: uppercase;
     }
 
     .btn-toggle-global-pwd:hover {
@@ -832,8 +832,8 @@
         </div>
       </div>
       <div class="controls-right-group">
-        <button id="globalPwdBtn" class="btn-toggle-global-pwd" onclick="toggleGlobalPasswordVisibility()">
-          👁️ HIỆN
+        <button id="globalPwdBtn" class="btn-toggle-global-pwd" onclick="toggleGlobalPasswordVisibility()" title="Ẩn/Hiện mật khẩu">
+          <i class="fa-solid fa-eye"></i>
         </button>
         <button class="btn-add-new" onclick="openAddModal()">
           THÊM MỚI
@@ -916,7 +916,7 @@
 
       <div id="nonSamsungPassRow" class="form-row">
         <div class="form-col col-70">
-          <label>MK / TOOL:</label>
+          <label>MẬT KHẨU:</label>
           <input type="text" id="inputPassword" class="form-control no-uppercase" placeholder="Mật khẩu hoặc tool (nếu có)">
         </div>
         <div class="form-col col-30">
@@ -1160,11 +1160,11 @@
       } else {
         thead.innerHTML = `
           <tr>
-            <th style="width: 35%; text-align: center;">TÊN MÁY</th>
-            <th style="white-space: nowrap; width: 25%; text-align: center;">LINK</th>
-            <th style="white-space: nowrap; width: 16%; text-align: center;">MK / TOOL</th>
+            <th style="width: 32%; text-align: center;">TÊN MÁY</th>
+            <th style="white-space: nowrap; width: 24%; text-align: center;">LINK</th>
             <th style="white-space: nowrap; width: 10%; text-align: center;">ĐÃ TEST</th>
-            <th style="white-space: nowrap; width: 14%; text-align: center;">THAO TÁC</th>
+            <th style="white-space: nowrap; width: 18%; text-align: center;">MẬT KHẨU</th>
+            <th style="white-space: nowrap; width: 16%; text-align: center;">THAO TÁC</th>
           </tr>
         `;
       }
@@ -1174,13 +1174,15 @@
       globalPasswordVisible = !globalPasswordVisible;
       const btn = document.getElementById('globalPwdBtn');
       if (globalPasswordVisible) {
-        btn.innerHTML = '👁️‍🗨️ ẨN';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
         btn.style.borderColor = '#38bdf8';
         btn.style.color = '#38bdf8';
+        btn.title = 'Ẩn mật khẩu';
       } else {
-        btn.innerHTML = '👁️ HIỆN';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
         btn.style.borderColor = '#facc15';
         btn.style.color = '#facc15';
+        btn.title = 'Hiện mật khẩu';
       }
       renderTable();
     }
@@ -1267,8 +1269,8 @@
           tr.innerHTML = `
             <td style="text-align: center;"><span class="model-name" style="justify-content: center; width: 100%;">${safeModel}</span></td>
             <td style="text-align: center;">${linkCellHtml}</td>
-            <td style="text-align: center;">${pwdCellHtml}</td>
             <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">${pwdCellHtml}</td>
             <td style="text-align: center;">
               <div class="actions-group">
                 <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
