@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
       --bg: #0b0f19;
@@ -480,13 +481,17 @@
       border: none;
       outline: none;
       cursor: pointer;
-      padding: 4px 8px;
-      font-size: 11px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      font-size: 13px;
       font-weight: 700;
-      text-transform: uppercase;
-      border-radius: 4px;
+      border-radius: 6px;
       transition: all 0.2s ease;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-copy {
@@ -559,13 +564,14 @@
     .btn-action {
       outline: none;
       cursor: pointer;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 5px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      font-size: 13px;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
       transition: all 0.15s ease;
       text-transform: none;
     }
@@ -1235,9 +1241,9 @@
             <td style="text-align: center;">${statusHtml}</td>
             <td style="text-align: center;">
               <div class="actions-group">
-                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)"><span>📑</span> Nhân bản</button>
-                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)"><span>✏️</span> Sửa</button>
-                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)"><span>🗑️</span> Xóa</button>
+                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
+                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
               </div>
             </td>
           `;
@@ -1245,8 +1251,8 @@
           let linkCellHtml = `
             <div class="link-cell-wrapper">
               <span class="link-label-text">LINK TẢI FILE</span>
-              <button class="btn-link-action btn-copy" onclick="copyFileLink('${encodeURIComponent(rawUrl)}', event)">📋 SAO CHÉP</button>
-              <button class="btn-link-action btn-open" onclick="openFileLink('${encodeURIComponent(rawUrl)}', event)">🌐 MỞ WEB</button>
+              <button class="btn-link-action btn-copy" onclick="copyFileLink('${encodeURIComponent(rawUrl)}', event)" title="Sao chép link"><i class="fa-regular fa-copy"></i></button>
+              <button class="btn-link-action btn-open" onclick="openFileLink('${encodeURIComponent(rawUrl)}', event)" title="Mở web"><i class="fa-solid fa-globe"></i></button>
             </div>
           `;
 
@@ -1265,9 +1271,9 @@
             <td style="text-align: center;">${statusHtml}</td>
             <td style="text-align: center;">
               <div class="actions-group">
-                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)"><span>📑</span> Nhân bản</button>
-                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)"><span>✏️</span> Sửa</button>
-                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)"><span>🗑️</span> Xóa</button>
+                <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
+                <button class="btn-action btn-edit" onclick="openEditModalById('${item.id}', event)" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn-action btn-delete" onclick="deleteRowById('${item.id}', event)" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
               </div>
             </td>
           `;
