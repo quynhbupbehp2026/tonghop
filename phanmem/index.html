@@ -880,11 +880,11 @@
 
       <div id="samsungFields" class="form-row" style="display: none;">
         <div class="form-col col-30">
-          <label>BIT:</label>
+          <label id="labelBit">BIT:</label>
           <input type="text" id="inputBit" class="form-control" placeholder="1, 5, E...">
         </div>
         <div class="form-col col-70">
-          <label>VER MÁY - TOOL:</label>
+          <label id="labelVer">VER MÁY - TOOL:</label>
           <input type="text" id="inputVer" class="form-control" placeholder="MÃ PHIÊN BẢN PHẦN MỀM / TOOL">
         </div>
       </div>
@@ -1148,11 +1148,14 @@
       }
 
       if (isSamsungBrand(activeBrand)) {
+        const isExactSamsung = (activeBrand || '').toUpperCase().trim() === 'SAMSUNG';
+        const col2Label = isExactSamsung ? 'BIT' : 'BẢO MẬT';
+        const col3Label = isExactSamsung ? 'VER MÁY - TOOL' : 'TOOL';
         thead.innerHTML = `
           <tr>
             <th style="width: 15%;">TÊN MÁY</th>
-            <th style="width: 8%; text-align: center;">BIT</th>
-            <th style="width: 35%;">VER MÁY - TOOL</th>
+            <th style="width: 8%; text-align: center;">${col2Label}</th>
+            <th style="width: 35%;">${col3Label}</th>
             <th style="width: 17%;">CHIPSET</th>
             <th style="width: 11%; text-align: center;">ĐÃ TEST</th>
             <th style="width: 14%; text-align: center;">THAO TÁC</th>
@@ -1415,6 +1418,9 @@
     function toggleModalFields() {
       const brand = document.getElementById('inputBrand').value;
       const isSam = isSamsungBrand(brand);
+      const isExactSamsung = (brand || '').toUpperCase().trim() === 'SAMSUNG';
+      document.getElementById('labelBit').textContent = isExactSamsung ? 'BIT:' : 'BẢO MẬT:';
+      document.getElementById('labelVer').textContent = isExactSamsung ? 'VER MÁY - TOOL:' : 'TOOL:';
       document.getElementById('samsungFields').style.display = isSam ? 'flex' : 'none';
       document.getElementById('nonSamsungFields').style.display = isSam ? 'none' : 'block';
       document.getElementById('samsungChipRow').style.display = isSam ? 'flex' : 'none';
