@@ -1316,7 +1316,7 @@
             : `<td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.os || '-')}</span></td>`;
 
           tr.innerHTML = `
-            <td class="model-name" style="vertical-align: middle; line-height: 1.4;">${safeModel}</td>
+            <td class="model-name" style="display: table-cell; vertical-align: middle;">${safeModel}</td>
             <td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.bit || '-')}</span></td>
             ${osCellHtml}
             <td class="version-code">${verContent}</td>
