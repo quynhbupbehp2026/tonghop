@@ -934,10 +934,33 @@
         <input type="text" id="inputNote" class="form-control no-uppercase" placeholder="Nhập ghi chú riêng cho máy này...">
       </div>
 
+      <div class="form-group" style="margin-top: 12px;">
+        <label>ẢNH (CHỌN FILE HOẶC DÁN CTRL+V):</label>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <input type="file" id="inputImageFile" accept="image/*" style="display: none;" onchange="handleImageFileSelect(event)">
+          <button type="button" class="btn-cancel" style="padding: 8px 14px; font-size: 12px;" onclick="document.getElementById('inputImageFile').click()">
+            <i class="fa-solid fa-image"></i> CHỌN ẢNH
+          </button>
+          <span id="imageStatusText" style="font-size: 12px; color: #94a3b8;">Chưa có ảnh (có thể bấm Ctrl+V để dán)</span>
+          <button type="button" id="btnClearImage" class="btn-cancel" style="display: none; padding: 6px 10px; font-size: 11px; color: #f87171; border-color: #f87171;" onclick="clearModalImage()">XÓA ẢNH</button>
+        </div>
+        <div id="imagePreviewBox" style="display: none; margin-top: 8px;">
+          <img id="imagePreviewImg" src="" alt="Preview" style="max-height: 120px; border-radius: 6px; border: 1px solid #334155;">
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button class="btn-cancel" onclick="closeModal()">HỦY</button>
-        <button class="btn-save" onclick="handleSaveData()">LƯU LẠI</button>
+        <button class="btn-save" id="btnSaveData" onclick="handleSaveData()">LƯU LẠI</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Lightbox xem ảnh -->
+  <div id="imageViewerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;" onclick="this.style.display='none'">
+    <div style="position: relative; max-width: 92vw; max-height: 92vh;" onclick="event.stopPropagation()">
+      <button onclick="document.getElementById('imageViewerModal').style.display='none'" style="position: absolute; top: -14px; right: -14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-weight: bold; cursor: pointer;">✕</button>
+      <img id="imageViewerImg" src="" alt="Ảnh máy" style="max-width: 90vw; max-height: 88vh; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);">
     </div>
   </div>
 
@@ -1155,19 +1178,21 @@
           <tr>
             <th style="width: 15%;">TÊN MÁY</th>
             <th style="width: 8%; text-align: center;">${col2Label}</th>
-            <th style="width: 35%;">${col3Label}</th>
-            <th style="width: 17%;">CHIPSET</th>
+            <th style="width: 30%;">${col3Label}</th>
+            <th style="width: 15%;">CHIPSET</th>
             <th style="width: 11%; text-align: center;">ĐÃ TEST</th>
+            <th style="width: 7%; text-align: center;">ẢNH</th>
             <th style="width: 14%; text-align: center;">THAO TÁC</th>
           </tr>
         `;
       } else {
         thead.innerHTML = `
           <tr>
-            <th style="width: 32%; text-align: center;">TÊN MÁY</th>
-            <th style="white-space: nowrap; width: 24%; text-align: center;">LINK</th>
+            <th style="width: 28%; text-align: center;">TÊN MÁY</th>
+            <th style="white-space: nowrap; width: 22%; text-align: center;">LINK</th>
             <th style="white-space: nowrap; width: 10%; text-align: center;">ĐÃ TEST</th>
-            <th style="white-space: nowrap; width: 18%; text-align: center;">MẬT KHẨU</th>
+            <th style="white-space: nowrap; width: 7%; text-align: center;">ẢNH</th>
+            <th style="white-space: nowrap; width: 17%; text-align: center;">MẬT KHẨU</th>
             <th style="white-space: nowrap; width: 16%; text-align: center;">THAO TÁC</th>
           </tr>
         `;
@@ -1239,12 +1264,17 @@
             verContent = `<a class="video-link" href="${escapeHtml(item.ver)}" target="_blank" rel="noopener">▶ XEM VIDEO HD</a>`;
           }
 
+          const imgCellHtml = item.imageUrl
+            ? `<button class="btn-action" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);" onclick="viewDeviceImage('${escapeHtml(item.imageUrl)}', event)" title="Xem ảnh"><i class="fa-solid fa-image"></i></button>`
+            : '-';
+
           tr.innerHTML = `
             <td class="model-name">${safeModel}</td>
             <td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.bit || '-')}</span></td>
             <td class="version-code">${verContent}</td>
             <td><span class="chipset-tag ${chipClass}">${escapeHtml(item.chip || '-')}</span></td>
             <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">${imgCellHtml}</td>
             <td style="text-align: center;">
               <div class="actions-group">
                 <button class="btn-action btn-clone" onclick="openCloneModalById('${item.id}', event)" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
@@ -1270,10 +1300,15 @@
           
           let pwdCellHtml = `<span class="password-text">${displayPwd}</span>`;
 
+          const imgCellHtml = item.imageUrl
+            ? `<button class="btn-action" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);" onclick="viewDeviceImage('${escapeHtml(item.imageUrl)}', event)" title="Xem ảnh"><i class="fa-solid fa-image"></i></button>`
+            : '-';
+
           tr.innerHTML = `
             <td style="text-align: center;"><span class="model-name" style="justify-content: center; width: 100%;">${safeModel}</span></td>
             <td style="text-align: center;">${linkCellHtml}</td>
             <td style="text-align: center;">${statusHtml}</td>
+            <td style="text-align: center;">${imgCellHtml}</td>
             <td style="text-align: center;">${pwdCellHtml}</td>
             <td style="text-align: center;">
               <div class="actions-group">
@@ -1356,6 +1391,9 @@
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
       document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
       document.getElementById('inputNote').value = item.note || '';
+      pendingImageBase64 = null;
+      currentImageUrl = item.imageUrl || '';
+      setModalImagePreview(currentImageUrl, currentImageUrl ? 'Ảnh hiện tại' : '');
 
       const upperChip = (item.chip || '').toUpperCase();
       const chipSelect = document.getElementById('inputChip');
@@ -1427,6 +1465,106 @@
       document.getElementById('nonSamsungPassRow').style.display = isSam ? 'none' : 'flex';
     }
 
+    let pendingImageBase64 = null;
+    let currentImageUrl = '';
+
+    function setModalImagePreview(src, statusText) {
+      const box = document.getElementById('imagePreviewBox');
+      const img = document.getElementById('imagePreviewImg');
+      const txt = document.getElementById('imageStatusText');
+      const btnClear = document.getElementById('btnClearImage');
+      if (src) {
+        img.src = src;
+        box.style.display = 'block';
+        btnClear.style.display = 'inline-block';
+        txt.textContent = statusText || 'Đã chọn ảnh';
+      } else {
+        img.src = '';
+        box.style.display = 'none';
+        btnClear.style.display = 'none';
+        txt.textContent = 'Chưa có ảnh (có thể bấm Ctrl+V để dán)';
+      }
+    }
+
+    function clearModalImage() {
+      pendingImageBase64 = null;
+      currentImageUrl = '';
+      document.getElementById('inputImageFile').value = '';
+      setModalImagePreview('', '');
+    }
+
+    function handleImageFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingImageBase64 = e.target.result;
+        setModalImagePreview(pendingImageBase64, 'Ảnh mới sẵn sàng tải lên GitHub');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.addEventListener('paste', function(e) {
+      const modal = document.getElementById('dataModal');
+      if (!modal || modal.style.display !== 'flex') return;
+      const items = (e.clipboardData || window.clipboardData).items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const blob = items[i].getAsFile();
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            pendingImageBase64 = ev.target.result;
+            setModalImagePreview(pendingImageBase64, 'Đã dán ảnh (sẵn sàng tải lên GitHub)');
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    function viewDeviceImage(url, event) {
+      if (event) event.stopPropagation();
+      document.getElementById('imageViewerImg').src = url;
+      document.getElementById('imageViewerModal').style.display = 'flex';
+    }
+
+    async function uploadImageToGitHub(dataUrl, modelName) {
+      let token = localStorage.getItem('gh_token_phanmem');
+      if (!token) {
+        token = prompt('Nhập GitHub Personal Access Token (tài khoản quynhbupbehp2026) để up ảnh:');
+        if (!token || !token.trim()) return null;
+        token = token.trim();
+        localStorage.setItem('gh_token_phanmem', token);
+      }
+      const cleanModel = (modelName || 'device').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+      const fileName = `${Date.now()}_${cleanModel}.png`;
+      const path = `phanmem/images/${fileName}`;
+      const base64Content = dataUrl.split(',')[1];
+
+      const res = await fetch(`https://api.github.com/repos/quynhbupbehp2026/tonghop/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `token ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Upload image ${fileName}`,
+          content: base64Content,
+          branch: 'main'
+        })
+      });
+
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('gh_token_phanmem');
+        }
+        const errText = await res.text();
+        throw new Error(`GitHub upload lỗi (${res.status}): ${errText}`);
+      }
+      return `https://raw.githubusercontent.com/quynhbupbehp2026/tonghop/main/${path}`;
+    }
+
     function openAddModal() {
       editTargetId = null;
       document.getElementById('modalTitle').innerHTML = 'Thêm máy đã test';
@@ -1440,6 +1578,7 @@
       document.getElementById('inputChip').value = 'EXYNOS';
       document.getElementById('inputStatus').value = 'OK';
       document.getElementById('inputStatusNonSam').value = 'OK';
+      clearModalImage();
       toggleModalFields();
       document.getElementById('dataModal').style.display = 'flex';
     }
@@ -1458,6 +1597,9 @@
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
       document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
       document.getElementById('inputNote').value = item.note || '';
+      pendingImageBase64 = null;
+      currentImageUrl = item.imageUrl || '';
+      setModalImagePreview(currentImageUrl, currentImageUrl ? 'Ảnh hiện tại' : '');
       
       const upperChip = (item.chip || '').toUpperCase();
       const chipSelect = document.getElementById('inputChip');
@@ -1492,6 +1634,25 @@
         document.getElementById('inputStatus').value.toUpperCase() : 
         document.getElementById('inputStatusNonSam').value.toUpperCase();
 
+      let finalImageUrl = currentImageUrl || '';
+      if (pendingImageBase64) {
+        const btnSave = document.getElementById('btnSaveData');
+        const oldText = btnSave.textContent;
+        btnSave.disabled = true;
+        btnSave.textContent = 'ĐANG UP ẢNH...';
+        try {
+          const uploadedUrl = await uploadImageToGitHub(pendingImageBase64, model);
+          if (uploadedUrl) finalImageUrl = uploadedUrl;
+        } catch (err) {
+          alert('Không thể up ảnh lên GitHub: ' + err.message);
+          btnSave.disabled = false;
+          btnSave.textContent = oldText;
+          return;
+        }
+        btnSave.disabled = false;
+        btnSave.textContent = oldText;
+      }
+
       if (!brandOrder.includes(brand)) {
         brandOrder.push(brand);
         localStorage.setItem('brandOrder', JSON.stringify(brandOrder));
@@ -1510,7 +1671,8 @@
             password: !isSamsungBrand(brand) ? password : '-',
             note,
             chip: isSamsungBrand(brand) ? chip : '-',
-            status
+            status,
+            imageUrl: finalImageUrl
           };
         }
       } else {
@@ -1524,7 +1686,8 @@
           password: !isSamsungBrand(brand) ? password : '-',
           note,
           chip: isSamsungBrand(brand) ? chip : '-',
-          status
+          status,
+          imageUrl: finalImageUrl
         };
         deviceList.unshift(newItem);
       }
