@@ -1136,7 +1136,8 @@
     }
 
     function isSamsungBrand(brand) {
-      return (brand || '').toUpperCase().includes('SAMSUNG');
+      const b = (brand || '').toUpperCase().trim();
+      return b !== 'VOLTE' && b !== 'FIX BANK';
     }
 
     function renderTableHeader() {
