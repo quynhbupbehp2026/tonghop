@@ -870,32 +870,42 @@
       
       <div class="form-group">
         <label>HÃNG SẢN XUẤT:</label>
-        <input type="text" id="inputBrand" class="form-control" placeholder="GÕ TÊN HÃNG (VÍ DỤ: HUAWEI, REALME...)" oninput="toggleModalFields()">
+        <input type="text" id="inputBrand" class="form-control" oninput="toggleModalFields()">
       </div>
 
-      <div class="form-group">
-        <label>TÊN MÁY:</label>
-        <input type="text" id="inputModel" class="form-control" placeholder="VÍ DỤ: RENO 8, REDMI NOTE 12, S23...">
+      <div class="form-row">
+        <div class="form-col" style="flex: 1; min-width: 0;">
+          <label>TÊN MÁY:</label>
+          <input type="text" id="inputModel" class="form-control">
+        </div>
+        <div class="form-col" style="flex: 1; min-width: 0;">
+          <label>MÃ MÁY:</label>
+          <input type="text" id="inputModelCode" class="form-control">
+        </div>
       </div>
 
       <div id="samsungFields" class="form-row" style="display: none;">
         <div class="form-col" style="flex: 1; min-width: 0;">
           <label id="labelBit">BIT:</label>
-          <input type="text" id="inputBit" class="form-control" placeholder="1, 5, E...">
+          <input type="text" id="inputBit" class="form-control">
         </div>
         <div id="osFieldCol" class="form-col" style="display: none; flex: 1; min-width: 0;">
           <label>OS:</label>
-          <input type="text" id="inputOs" class="form-control" placeholder="ANDROID 14, 15...">
+          <input type="text" id="inputOs" class="form-control">
         </div>
         <div class="form-col" style="flex: 1.6; min-width: 0;">
           <label id="labelVer">VER MÁY - TOOL:</label>
-          <input type="text" id="inputVer" class="form-control" placeholder="MÃ PHIÊN BẢN PHẦN MỀM / TOOL">
+          <div style="display: flex; gap: 4px; align-items: center;">
+            <input type="text" id="inputVer" class="form-control" list="toolHistoryList" style="flex: 1; min-width: 0;">
+            <button type="button" id="btnDeleteSavedTool" onclick="deleteSavedTool()" title="Xóa TOOL này khỏi danh sách gợi ý" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #f87171; cursor: pointer; font-weight: bold;">✕</button>
+          </div>
+          <datalist id="toolHistoryList"></datalist>
         </div>
       </div>
 
       <div id="nonSamsungFields" class="form-group">
         <label>LINK TẢI FILE:</label>
-        <input type="text" id="inputLink" class="form-control no-uppercase" placeholder="Dán link tải file">
+        <input type="text" id="inputLink" class="form-control no-uppercase">
       </div>
 
       <div id="samsungChipRow" class="form-row" style="display: none;">
@@ -921,7 +931,7 @@
       <div id="nonSamsungPassRow" class="form-row">
         <div class="form-col col-70">
           <label>MẬT KHẨU:</label>
-          <input type="text" id="inputPassword" class="form-control no-uppercase" placeholder="Mật khẩu hoặc tool (nếu có)">
+          <input type="text" id="inputPassword" class="form-control no-uppercase">
         </div>
         <div class="form-col col-30">
           <label>ĐÃ TEST:</label>
@@ -935,7 +945,7 @@
 
       <div class="form-group" style="margin-top: 12px;">
         <label>GHI CHÚ (NỘI BỘ):</label>
-        <input type="text" id="inputNote" class="form-control no-uppercase" placeholder="Nhập ghi chú riêng cho máy này...">
+        <input type="text" id="inputNote" class="form-control no-uppercase">
       </div>
 
       <div class="form-group" style="margin-top: 12px;">
@@ -1261,7 +1271,7 @@
         if (item.status === 'OK') statusHtml = '<span class="status-badge status-ok">OK</span>';
         else if (isFail) statusHtml = '<span class="status-badge status-fail">SỊT</span>';
 
-        const safeModel = escapeHtml(item.model || '-');
+        const safeModel = escapeHtml(item.model || '-') + (item.modelCode ? ` <span style="color:#94a3b8;font-size:12px;">(${escapeHtml(item.modelCode)})</span>` : '');
         const rawUrl = item.link || item.ver || '';
         const isSam = isSamsungBrand(itemBrand);
 
@@ -1616,11 +1626,41 @@
       return `https://raw.githubusercontent.com/quynhbupbehp2026/tonghop/main/${path}`;
     }
 
+    let savedToolsList = JSON.parse(localStorage.getItem('savedToolsList') || '[]');
+
+    function renderToolDatalist() {
+      const dl = document.getElementById('toolHistoryList');
+      if (!dl) return;
+      dl.innerHTML = savedToolsList.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
+    }
+
+    function addSavedTool(toolVal) {
+      const val = (toolVal || '').trim().toUpperCase();
+      if (!val || val === '-' || val.startsWith('HTTP')) return;
+      if (!savedToolsList.includes(val)) {
+        savedToolsList.unshift(val);
+        localStorage.setItem('savedToolsList', JSON.stringify(savedToolsList));
+        renderToolDatalist();
+      }
+    }
+
+    function deleteSavedTool() {
+      const input = document.getElementById('inputVer');
+      const val = (input.value || '').trim().toUpperCase();
+      if (!val) return;
+      savedToolsList = savedToolsList.filter(t => t !== val);
+      localStorage.setItem('savedToolsList', JSON.stringify(savedToolsList));
+      renderToolDatalist();
+      input.value = '';
+    }
+
     function openAddModal() {
       editTargetId = null;
+      renderToolDatalist();
       document.getElementById('modalTitle').innerHTML = 'Thêm máy đã test';
       document.getElementById('inputBrand').value = activeBrand || 'VOLTE';
       document.getElementById('inputModel').value = '';
+      document.getElementById('inputModelCode').value = '';
       document.getElementById('inputBit').value = '';
       document.getElementById('inputOs').value = '';
       document.getElementById('inputVer').value = '';
@@ -1641,9 +1681,11 @@
       if (!item) return;
 
       editTargetId = id;
+      renderToolDatalist();
       document.getElementById('modalTitle').innerHTML = 'CHỈNH SỬA THÔNG TIN';
       document.getElementById('inputBrand').value = item.brand || activeBrand;
       document.getElementById('inputModel').value = item.model || '';
+      document.getElementById('inputModelCode').value = item.modelCode || '';
       document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
       document.getElementById('inputOs').value = (item.os === '-') ? '' : (item.os || '');
       document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
@@ -1677,9 +1719,11 @@
     async function handleSaveData() {
       const brand = document.getElementById('inputBrand').value.toUpperCase().trim() || 'KHÁC';
       const model = (document.getElementById('inputModel').value.trim() || 'CHƯA ĐẶT TÊN').toUpperCase();
+      const modelCode = document.getElementById('inputModelCode').value.trim().toUpperCase();
       const bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
       const os = (document.getElementById('inputOs').value.trim() || '-').toUpperCase();
       const ver = (document.getElementById('inputVer').value.trim() || '-').toUpperCase();
+      if (isSamsungBrand(brand)) addSavedTool(ver);
       const link = document.getElementById('inputLink').value.trim();
       const password = document.getElementById('inputPassword').value.trim() || '-';
       const note = document.getElementById('inputNote').value.trim();
@@ -1719,6 +1763,7 @@
             ...deviceList[index],
             brand,
             model,
+            modelCode,
             bit: isSamsungBrand(brand) ? bit : '-',
             os: (isSamsungBrand(brand) && brand !== 'SAMSUNG') ? os : (deviceList[index].os || ''),
             ver: isSamsungBrand(brand) ? ver : (link || '-'),
@@ -1735,6 +1780,7 @@
           id: Date.now().toString(),
           brand,
           model,
+          modelCode,
           bit: isSamsungBrand(brand) ? bit : '-',
           os: (isSamsungBrand(brand) && brand !== 'SAMSUNG') ? os : '',
           ver: isSamsungBrand(brand) ? ver : (link || '-'),
