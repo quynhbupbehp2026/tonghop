@@ -1271,7 +1271,7 @@
         if (item.status === 'OK') statusHtml = '<span class="status-badge status-ok">OK</span>';
         else if (isFail) statusHtml = '<span class="status-badge status-fail">SỊT</span>';
 
-        const safeModel = escapeHtml(item.model || '-') + (item.modelCode ? ` <span style="color:#94a3b8;font-size:12px;">(${escapeHtml(item.modelCode)})</span>` : '');
+        const safeModel = escapeHtml(item.model || '-') + (item.modelCode ? ` <span style="color:#facc15;font-size:12px;">(${escapeHtml(item.modelCode)})</span>` : '');
         const rawUrl = item.link || item.ver || '';
         const isSam = isSamsungBrand(itemBrand);
 
