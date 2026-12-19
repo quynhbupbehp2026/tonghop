@@ -889,11 +889,12 @@
           <label id="labelBit">BIT:</label>
           <input type="text" id="inputBit" class="form-control">
         </div>
-        <div id="osFieldCol" class="form-col" style="display: none; flex: 1; min-width: 0;">
+        <div id="osFieldCol" class="form-col" style="display: none; flex: 0.8; min-width: 0;">
           <label>OS:</label>
-          <input type="text" id="inputOs" class="form-control">
+          <input type="text" id="inputOs" class="form-control" list="osHistoryList">
+          <datalist id="osHistoryList"></datalist>
         </div>
-        <div class="form-col" style="flex: 1.6; min-width: 0;">
+        <div class="form-col" style="flex: 1.92; min-width: 0;">
           <label id="labelVer">VER MÁY - TOOL:</label>
           <div style="display: flex; gap: 4px; align-items: center;">
             <input type="text" id="inputVer" class="form-control" list="toolHistoryList" style="flex: 1; min-width: 0;">
@@ -1628,6 +1629,24 @@
     }
 
     let savedToolsList = JSON.parse(localStorage.getItem('savedToolsList') || '[]');
+    const DEFAULT_OS_LIST = ['10', '11', '12', '13', '14', '15', '16', '17', '18'];
+    let savedOsList = JSON.parse(localStorage.getItem('savedOsList') || 'null') || [...DEFAULT_OS_LIST];
+
+    function renderOsDatalist() {
+      const dl = document.getElementById('osHistoryList');
+      if (!dl) return;
+      dl.innerHTML = savedOsList.map(o => `<option value="${escapeHtml(o)}"></option>`).join('');
+    }
+
+    function addSavedOs(osVal) {
+      const val = (osVal || '').trim().toUpperCase();
+      if (!val || val === '-') return;
+      if (!savedOsList.includes(val)) {
+        savedOsList.push(val);
+        localStorage.setItem('savedOsList', JSON.stringify(savedOsList));
+        renderOsDatalist();
+      }
+    }
 
     function renderToolDatalist() {
       const dl = document.getElementById('toolHistoryList');
@@ -1672,6 +1691,7 @@
     function openAddModal() {
       editTargetId = null;
       renderToolDatalist();
+      renderOsDatalist();
       document.getElementById('modalTitle').innerHTML = 'Thêm máy đã test';
       document.getElementById('inputBrand').value = activeBrand || 'VOLTE';
       document.getElementById('inputModel').value = '';
@@ -1697,6 +1717,7 @@
 
       editTargetId = id;
       renderToolDatalist();
+      renderOsDatalist();
       document.getElementById('modalTitle').innerHTML = 'CHỈNH SỬA THÔNG TIN';
       document.getElementById('inputBrand').value = item.brand || activeBrand;
       document.getElementById('inputModel').value = item.model || '';
@@ -1738,7 +1759,10 @@
       const bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
       const os = (document.getElementById('inputOs').value.trim() || '-').toUpperCase();
       const ver = (document.getElementById('inputVer').value.trim() || '-').toUpperCase();
-      if (isSamsungBrand(brand)) addSavedTool(ver);
+      if (isSamsungBrand(brand)) {
+        addSavedTool(ver);
+        if (brand !== 'SAMSUNG') addSavedOs(os);
+      }
       const link = document.getElementById('inputLink').value.trim();
       const password = document.getElementById('inputPassword').value.trim() || '-';
       const note = document.getElementById('inputNote').value.trim();
