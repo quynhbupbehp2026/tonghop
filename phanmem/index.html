@@ -888,6 +888,23 @@
         <div class="form-col" style="flex: 1; min-width: 0;">
           <label id="labelBit">BIT:</label>
           <input type="text" id="inputBit" class="form-control">
+          <div id="baoMatSelectGroup" style="display: none; gap: 4px; align-items: center;">
+            <select id="inputBitMonth" class="form-control" style="flex: 1; min-width: 0; padding: 8px 4px;">
+              <option value="">Tháng</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+              <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <span style="color: #94a3b8; font-weight: bold;">/</span>
+            <select id="inputBitYear" class="form-control" style="flex: 1; min-width: 0; padding: 8px 4px;">
+              <option value="">Năm</option>
+              <option value="21">21</option><option value="22">22</option><option value="23">23</option>
+              <option value="24">24</option><option value="25">25</option><option value="26">26</option>
+              <option value="27">27</option><option value="28">28</option><option value="29">29</option>
+              <option value="30">30</option>
+            </select>
+          </div>
         </div>
         <div id="osFieldCol" class="form-col" style="display: none; flex: 0.8; min-width: 0;">
           <label>OS:</label>
@@ -1418,6 +1435,14 @@
       document.getElementById('inputBrand').value = item.brand || activeBrand;
       document.getElementById('inputModel').value = item.model ? (item.model + ' (BẢN SAO)') : '';
       document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      if (item.bit && item.bit.includes('/')) {
+        const parts = item.bit.split('/');
+        document.getElementById('inputBitMonth').value = (parts[0] || '').replace(/^0/, '').trim();
+        document.getElementById('inputBitYear').value = (parts[1] || '').replace(/^20/, '').trim();
+      } else {
+        document.getElementById('inputBitMonth').value = '';
+        document.getElementById('inputBitYear').value = '26';
+      }
       document.getElementById('inputOs').value = (item.os === '-') ? '' : (item.os || '');
       document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
@@ -1491,6 +1516,8 @@
       const isExactSamsung = (brand || '').toUpperCase().trim() === 'SAMSUNG';
       document.getElementById('labelBit').textContent = isExactSamsung ? 'BIT:' : 'BẢO MẬT:';
       document.getElementById('labelVer').textContent = isExactSamsung ? 'VER MÁY - TOOL:' : 'TOOL:';
+      document.getElementById('inputBit').style.display = isExactSamsung ? 'block' : 'none';
+      document.getElementById('baoMatSelectGroup').style.display = (isSam && !isExactSamsung) ? 'flex' : 'none';
       document.getElementById('osFieldCol').style.display = (isSam && !isExactSamsung) ? 'block' : 'none';
       document.getElementById('samsungFields').style.display = isSam ? 'flex' : 'none';
       document.getElementById('nonSamsungFields').style.display = isSam ? 'none' : 'block';
@@ -1697,6 +1724,8 @@
       document.getElementById('inputModel').value = '';
       document.getElementById('inputModelCode').value = '';
       document.getElementById('inputBit').value = '';
+      document.getElementById('inputBitMonth').value = '';
+      document.getElementById('inputBitYear').value = '26';
       document.getElementById('inputOs').value = '';
       document.getElementById('inputVer').value = '';
       document.getElementById('inputLink').value = '';
@@ -1723,6 +1752,14 @@
       document.getElementById('inputModel').value = item.model || '';
       document.getElementById('inputModelCode').value = item.modelCode || '';
       document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      if (item.bit && item.bit.includes('/')) {
+        const parts = item.bit.split('/');
+        document.getElementById('inputBitMonth').value = (parts[0] || '').replace(/^0/, '').trim();
+        document.getElementById('inputBitYear').value = (parts[1] || '').replace(/^20/, '').trim();
+      } else {
+        document.getElementById('inputBitMonth').value = '';
+        document.getElementById('inputBitYear').value = '26';
+      }
       document.getElementById('inputOs').value = (item.os === '-') ? '' : (item.os || '');
       document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
@@ -1756,7 +1793,12 @@
       const brand = document.getElementById('inputBrand').value.toUpperCase().trim() || 'KHÁC';
       const model = (document.getElementById('inputModel').value.trim() || 'CHƯA ĐẶT TÊN').toUpperCase();
       const modelCode = document.getElementById('inputModelCode').value.trim().toUpperCase();
-      const bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
+      let bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
+      if (isSamsungBrand(brand) && brand !== 'SAMSUNG') {
+        const m = document.getElementById('inputBitMonth').value;
+        const y = document.getElementById('inputBitYear').value;
+        bit = (m && y) ? `${m}/20${y}` : '-';
+      }
       const os = (document.getElementById('inputOs').value.trim() || '-').toUpperCase();
       const ver = (document.getElementById('inputVer').value.trim() || '-').toUpperCase();
       if (isSamsungBrand(brand)) {
