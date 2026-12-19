@@ -883,6 +883,10 @@
           <label id="labelBit">BIT:</label>
           <input type="text" id="inputBit" class="form-control" placeholder="1, 5, E...">
         </div>
+        <div id="osFieldCol" class="form-col col-30" style="display: none;">
+          <label>OS:</label>
+          <input type="text" id="inputOs" class="form-control" placeholder="ANDROID 14, 15...">
+        </div>
         <div class="form-col col-70">
           <label id="labelVer">VER MÁY - TOOL:</label>
           <input type="text" id="inputVer" class="form-control" placeholder="MÃ PHIÊN BẢN PHẦN MỀM / TOOL">
@@ -1180,11 +1184,14 @@
         const isExactSamsung = (activeBrand || '').toUpperCase().trim() === 'SAMSUNG';
         const col2Label = isExactSamsung ? 'BIT' : 'BẢO MẬT';
         const col3Label = isExactSamsung ? 'VER MÁY - TOOL' : 'TOOL';
+        const osHeaderHtml = isExactSamsung ? '' : '<th style="width: 10%; text-align: center;">OS</th>';
+        const toolWidth = isExactSamsung ? '30%' : '22%';
         thead.innerHTML = `
           <tr>
             <th style="width: 15%;">TÊN MÁY</th>
             <th style="width: 8%; text-align: center;">${col2Label}</th>
-            <th style="width: 30%;">${col3Label}</th>
+            ${osHeaderHtml}
+            <th style="width: ${toolWidth};">${col3Label}</th>
             <th style="width: 15%;">CHIPSET</th>
             <th style="width: 11%; text-align: center;">ĐÃ TEST</th>
             <th style="width: 7%; text-align: center;">ẢNH</th>
@@ -1274,9 +1281,15 @@
             ? `<button class="btn-action" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);" onclick="viewDeviceImage('${escapeHtml(item.imageUrl)}', event)" title="Xem ảnh"><i class="fa-solid fa-image"></i></button>`
             : '-';
 
+          const isExactSamRow = (itemBrand || '').toUpperCase().trim() === 'SAMSUNG';
+          const osCellHtml = isExactSamRow
+            ? ''
+            : `<td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.os || '-')}</span></td>`;
+
           tr.innerHTML = `
             <td class="model-name">${safeModel}</td>
             <td style="text-align: center;"><span class="bit-tag">${escapeHtml(item.bit || '-')}</span></td>
+            ${osCellHtml}
             <td class="version-code">${verContent}</td>
             <td><span class="chipset-tag ${chipClass}">${escapeHtml(item.chip || '-')}</span></td>
             <td style="text-align: center;">${statusHtml}</td>
@@ -1393,6 +1406,7 @@
       document.getElementById('inputBrand').value = item.brand || activeBrand;
       document.getElementById('inputModel').value = item.model ? (item.model + ' (BẢN SAO)') : '';
       document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      document.getElementById('inputOs').value = (item.os === '-') ? '' : (item.os || '');
       document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
       document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
@@ -1465,6 +1479,7 @@
       const isExactSamsung = (brand || '').toUpperCase().trim() === 'SAMSUNG';
       document.getElementById('labelBit').textContent = isExactSamsung ? 'BIT:' : 'BẢO MẬT:';
       document.getElementById('labelVer').textContent = isExactSamsung ? 'VER MÁY - TOOL:' : 'TOOL:';
+      document.getElementById('osFieldCol').style.display = (isSam && !isExactSamsung) ? 'block' : 'none';
       document.getElementById('samsungFields').style.display = isSam ? 'flex' : 'none';
       document.getElementById('nonSamsungFields').style.display = isSam ? 'none' : 'block';
       document.getElementById('samsungChipRow').style.display = isSam ? 'flex' : 'none';
@@ -1607,6 +1622,7 @@
       document.getElementById('inputBrand').value = activeBrand || 'VOLTE';
       document.getElementById('inputModel').value = '';
       document.getElementById('inputBit').value = '';
+      document.getElementById('inputOs').value = '';
       document.getElementById('inputVer').value = '';
       document.getElementById('inputLink').value = '';
       document.getElementById('inputPassword').value = '';
@@ -1629,6 +1645,7 @@
       document.getElementById('inputBrand').value = item.brand || activeBrand;
       document.getElementById('inputModel').value = item.model || '';
       document.getElementById('inputBit').value = (item.bit === '-') ? '' : (item.bit || '');
+      document.getElementById('inputOs').value = (item.os === '-') ? '' : (item.os || '');
       document.getElementById('inputVer').value = (item.ver === '-') ? '' : (item.ver || '');
       document.getElementById('inputLink').value = item.link || (item.ver && item.ver.startsWith('http') ? item.ver : '') || '';
       document.getElementById('inputPassword').value = (item.password === '-') ? '' : (item.password || '');
@@ -1661,6 +1678,7 @@
       const brand = document.getElementById('inputBrand').value.toUpperCase().trim() || 'KHÁC';
       const model = (document.getElementById('inputModel').value.trim() || 'CHƯA ĐẶT TÊN').toUpperCase();
       const bit = (document.getElementById('inputBit').value.trim() || '-').toUpperCase();
+      const os = (document.getElementById('inputOs').value.trim() || '-').toUpperCase();
       const ver = (document.getElementById('inputVer').value.trim() || '-').toUpperCase();
       const link = document.getElementById('inputLink').value.trim();
       const password = document.getElementById('inputPassword').value.trim() || '-';
@@ -1702,6 +1720,7 @@
             brand,
             model,
             bit: isSamsungBrand(brand) ? bit : '-',
+            os: (isSamsungBrand(brand) && brand !== 'SAMSUNG') ? os : (deviceList[index].os || ''),
             ver: isSamsungBrand(brand) ? ver : (link || '-'),
             link: !isSamsungBrand(brand) ? link : (deviceList[index].link || ''),
             password: !isSamsungBrand(brand) ? password : '-',
@@ -1717,6 +1736,7 @@
           brand,
           model,
           bit: isSamsungBrand(brand) ? bit : '-',
+          os: (isSamsungBrand(brand) && brand !== 'SAMSUNG') ? os : '',
           ver: isSamsungBrand(brand) ? ver : (link || '-'),
           link: !isSamsungBrand(brand) ? link : '',
           password: !isSamsungBrand(brand) ? password : '-',
