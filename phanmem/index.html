@@ -897,7 +897,8 @@
           <label id="labelVer">VER MÁY - TOOL:</label>
           <div style="display: flex; gap: 4px; align-items: center;">
             <input type="text" id="inputVer" class="form-control" list="toolHistoryList" style="flex: 1; min-width: 0;">
-            <button type="button" id="btnDeleteSavedTool" onclick="deleteSavedTool()" title="Xóa TOOL này khỏi danh sách gợi ý" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #f87171; cursor: pointer; font-weight: bold;">✕</button>
+            <button type="button" id="btnEditSavedTool" onclick="startEditSavedTool()" title="Sửa tên TOOL" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #38bdf8; cursor: pointer;"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" id="btnConfirmSavedTool" onclick="confirmSavedTool()" title="Xác nhận lưu TOOL" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #22c55e; cursor: pointer;"><i class="fa-solid fa-check"></i></button>
           </div>
           <datalist id="toolHistoryList"></datalist>
         </div>
@@ -1644,14 +1645,28 @@
       }
     }
 
-    function deleteSavedTool() {
+    let editingToolOriginal = null;
+
+    function startEditSavedTool() {
       const input = document.getElementById('inputVer');
-      const val = (input.value || '').trim().toUpperCase();
-      if (!val) return;
-      savedToolsList = savedToolsList.filter(t => t !== val);
+      editingToolOriginal = (input.value || '').trim().toUpperCase();
+      input.focus();
+      input.select();
+    }
+
+    function confirmSavedTool() {
+      const input = document.getElementById('inputVer');
+      const newVal = (input.value || '').trim().toUpperCase();
+      if (!newVal || newVal === '-') return;
+      if (editingToolOriginal && savedToolsList.includes(editingToolOriginal)) {
+        savedToolsList = savedToolsList.map(t => t === editingToolOriginal ? newVal : t);
+      } else if (!savedToolsList.includes(newVal)) {
+        savedToolsList.unshift(newVal);
+      }
+      savedToolsList = [...new Set(savedToolsList)];
       localStorage.setItem('savedToolsList', JSON.stringify(savedToolsList));
       renderToolDatalist();
-      input.value = '';
+      editingToolOriginal = null;
     }
 
     function openAddModal() {
