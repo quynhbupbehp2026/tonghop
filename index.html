@@ -2939,7 +2939,21 @@
                         isToolLongPressTriggered = false;
                         return;
                     }
-                    window.open(st.url, '_blank');
+                    let url = (st.url || '').trim();
+                    if (!url || url === '#') {
+                        showToast('Chưa có link tải cho tool này!');
+                        return;
+                    }
+                    if (!/^(https?:\/\/|tel:|mailto:|\/)/i.test(url)) {
+                        url = 'https://' + url;
+                    }
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
                 };
 
                 item.innerHTML = `
