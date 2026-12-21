@@ -1290,7 +1290,14 @@
         if (item.status === 'OK') statusHtml = '<span class="status-badge status-ok">OK</span>';
         else if (isFail) statusHtml = '<span class="status-badge status-fail">SỊT</span>';
 
-        const safeModel = escapeHtml(item.model || '-') + (item.modelCode ? ` <span style="color:#facc15;font-size:12px;">(${escapeHtml(item.modelCode)})</span>` : '');
+        const rawModelStr = item.model || '-';
+        const modelParts = rawModelStr.split(/\s*-\s*/).filter(Boolean);
+        let formattedModelHtml = escapeHtml(rawModelStr);
+        if (modelParts.length > 7) {
+          const mid = Math.ceil(modelParts.length / 2);
+          formattedModelHtml = escapeHtml(modelParts.slice(0, mid).join(' - ')) + '<br>' + escapeHtml(modelParts.slice(mid).join(' - '));
+        }
+        const safeModel = formattedModelHtml + (item.modelCode ? ` <span style="color:#facc15;font-size:12px;">(${escapeHtml(item.modelCode)})</span>` : '');
         const rawUrl = item.link || item.ver || '';
         const isSam = isSamsungBrand(itemBrand);
 
